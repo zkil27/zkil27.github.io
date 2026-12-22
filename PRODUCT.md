@@ -3,7 +3,7 @@
 ## Platform
 web
 ## Stack
-Astro 5 + TypeScript with the Astro ClientRouter (view transitions). 3D: three.js (one lazy-loaded WebGL stage, rendered on demand) and troika-three-text (SDF type in 3D). DOM motion: GSAP with ScrollTrigger and SplitText. Pointer values: a small spring/tween/noise core (`src/lib/motion-core.ts`). Lenis smooths the wheel and runs the flight's programmatic glides; touch keeps native scroll. Code snippets are highlighted at build time with Shiki. Images go through Astro's image pipeline (WebP textures and responsive images). Static output, deployed to Vercel. Case studies are MDX content collections; each project declares its disciplines and its primary `world` (design or code).
+Astro 5 + TypeScript with the Astro ClientRouter (view transitions). 3D: three.js (one lazy-loaded WebGL stage, rendered on demand) and troika-three-text (SDF type in 3D). DOM motion: GSAP with ScrollTrigger and SplitText. Pointer values: a small spring/tween/noise core (`src/lib/motion-core.ts`). Lenis smooths the wheel and runs the flight's programmatic glides; touch keeps native scroll. Code snippets are highlighted at build time with Shiki. Images go through Astro's image pipeline (WebP textures and responsive images). Static output, deployed to GitHub Pages at https://zkil27.github.io (repo zkil27/zkil27.github.io; `.github/workflows/deploy.yml` builds and publishes every push to `main`). Case studies are MDX content collections; each project declares its disciplines and its primary `world` (design or code).
 ## Users
 Primary: international freelance clients (AU / EU / US-ET overlap) evaluating John Ezekiel Escueta for fixed-scope builds and retainers. They arrive from a resume, LinkedIn, GitHub, or a direct link, and need to know within seconds what he builds, see proof that it shipped, and reach him. Secondary (unconfirmed weight): studios and peers who will judge craft.
 ## Product Purpose
@@ -17,7 +17,7 @@ Visitors are usually on desktop between other tabs, or on a phone after tapping 
 - `prefers-reduced-motion` is a hard constraint: every effect has an instant or plain-fade path. There are no flicker effects.
 - The 3D flight is an enhancement: without WebGL, or with reduced motion, every page is a normal stacked page with the same content and links. Phones keep native touch scrolling.
 - Some design work (the BayanHealth design system) may be under NDA. Show only what John clears.
-- Undecided: domain, and the selection of Figma work.
+- Undecided: a custom domain (add `public/CNAME` and change `site` in `astro.config.mjs`), and the selection of Figma work.
 ## Brand Commitments
 - Name: John Ezekiel Escueta. Handles: github.com/zkil27, linkedin.com/in/ezekek. The hero name reads "ESCUETA" only.
 - Direction chosen by the user: **Two Worlds** (2026-11-30). This is a clean motion-graphic site with a lot of motion. Scrolling flies a camera through one 3D scene: past the name, into the light Design world, down through the horizon into the dark Code world, and out to contact. Project screens hang as thin, bending panels. Design and Code are also separate shareable pages (`/design`, `/code`). DESIGN.md holds the visual references, the type and colour rules, and the list of rejected directions that must never come back.

@@ -1,0 +1,248 @@
+---
+/* About, a light page. "Ezekiel" at --t-mega with the portrait on a 3D panel (panel.ts, in a
+   small inline canvas that tilts with the pointer): the one 3D moment here. Then the bio with
+   italic accents, "Now", the toolkit as clean two-column rows, education, and a Design / Code
+   pair of links that cross into each world. */
+import Base from '../layouts/Base.astro';
+import Shot from '../components/Shot.astro';
+import Icon from '../components/Icon.astro';
+import { getImage } from 'astro:assets';
+import { media } from '../lib/media';
+const stack = [
+  ['Languages', 'TypeScript, JavaScript, PHP 8.2, SQL, Python'],
+  ['Full-stack', 'Next.js, React 19, Node.js, Express, Laravel 12, Inertia.js, Astro, Expo'],
+  ['AI & automation', 'Gemini function calling and OCR, MCP SDK, n8n, Telegram Bot API, Resend webhooks, prompt evals'],
+  ['Data & cloud', 'PostgreSQL, Prisma, Supabase, MySQL, Vercel, AWS Amplify, OpenTelemetry'],
+  ['Quality', 'Vitest, Playwright, GitHub Actions'],
+  ['Design', 'Figma, design systems, UX audits, WCAG accessibility'],
+];
+const now = [
+  ['Kyna Ops', 'Full-stack & operations systems, freelance', '/work/kyna-ops'],
+  ['BayanHealth', 'UI/UX & creative automation intern', '/work/bayanhealth-ds'],
+  ['AWS Cloud Club PCU Cavite', 'Technical & design lead', '/work/whalemail'],
+];
+const portrait = media('me/portrait.webp');
+const tex = portrait ? await getImage({ src: portrait, width: Math.min(1400, portrait.width), format: 'webp', quality: 82 }) : undefined;
+---
+<Base title="About: John Ezekiel Escueta" description="Design engineer in Cavite, PH, working remote with AU, EU and US teams." world="design">
+  <section class="ah" aria-labelledby="ah-h">
+    <h1 id="ah-h" class="ah__name"><span class="sr-only">About John Ezekiel Escueta</span><span class="ah__word" aria-hidden="true" data-rise>Ezekiel</span></h1>
+    <div class="ah__portrait" data-portrait data-src={tex?.src} data-ratio={portrait ? String(portrait.width / portrait.height) : undefined}>
+      <canvas aria-hidden="true"></canvas>
+      <div class="ah__static">
+        <Shot img={portrait} alt="John Ezekiel Escueta" title="Portrait" sub="photo coming soon" ratio="4 / 5" eager sizes="(max-width: 760px) 60vw, 26vw" />
+      </div>
+    </div>
+    <p class="ah__line label" data-sig-calm>John Ezekiel Escueta · design engineer · Cavite, PH, UTC+8</p>
+  </section>
+
+  <section class="bio wrap" aria-label="Bio" data-sig-calm>
+    <p class="bio__l h-l" data-rise>I design the <em class="it">interface</em> and build the <em class="it">system</em> behind it, end to end.</p>
+    <p class="bio__p t-m">
+      Design systems and product UI, PostgreSQL data models, marketplace connectors, webhooks, hardware agents and AI assistants. Most of what I ship keeps track of something a business
+      can't afford to lose. I work async-first from Cavite, with AU, EU and US-ET overlap, on fixed-scope builds and retainers.
+    </p>
+  </section>
+
+  <section class="cols wrap" aria-label="Now, toolkit and education" data-sig-calm>
+    <div class="col">
+      <h2 class="col__h h-l" data-rise><em class="it">Now</em></h2>
+      <ul>
+        {
+          now.map(([name, role, href]) => (
+            <li>
+              <a class="row" href={href} data-roll-host>
+                <span class="row__k" data-roll>
+                  {name}
+                </span>
+                <span class="label">{role}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <h2 class="col__h col__h--edu h-l" data-rise><em class="it">Education</em></h2>
+      <dl>
+        <div class="row">
+          <dt class="label num">2024–2028</dt>
+          <dd class="row__k">BS Information Technology, Philippine Christian University</dd>
+        </div>
+      </dl>
+    </div>
+    <div class="col">
+      <h2 class="col__h h-l" data-rise>Tool<em class="it">kit</em></h2>
+      <dl class="kit">
+        {
+          stack.map(([k, v]) => (
+            <div class="kit__row">
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <nav class="cross wrap" aria-label="The two worlds">
+    <a class="cross__a" href="/design" data-roll-host>
+      <span class="label">Cross into</span>
+      <span class="cross__t"><span data-roll>Design</span> <Icon name="arrow-right" size={28} /></span>
+    </a>
+    <a class="cross__a cross__a--code" href="/code" data-scope="code" data-roll-host>
+      <span class="label">Cross into</span>
+      <span class="cross__t"><span data-roll>Code</span> <Icon name="arrow-right" size={28} /></span>
+    </a>
+  </nav>
+</Base>
+<style>
+  .ah {
+    position: relative;
+    display: grid;
+    align-content: end;
+    min-height: 100svh;
+    padding: calc(var(--header-h) + 4vh) var(--gutter) 4vh;
+    overflow: clip;
+  }
+  .ah__name {
+    position: relative;
+    z-index: 1;
+    font-size: var(--t-mega);
+    font-weight: 600;
+    letter-spacing: -0.06em;
+    line-height: 0.8;
+    white-space: nowrap;
+  }
+  .ah__word {
+    display: block;
+  }
+  .ah__portrait {
+    position: absolute;
+    right: 9vw;
+    top: calc(var(--header-h) + 3vh);
+    z-index: 2;
+    width: 26vw;
+    aspect-ratio: 4 / 5;
+  }
+  .ah__portrait canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 600ms ease;
+  }
+  .ah__portrait:global(.is-on) canvas {
+    opacity: 1;
+  }
+  .ah__portrait:global(.is-on) .ah__static {
+    visibility: hidden;
+  }
+  .ah__line {
+    margin-top: 20px;
+  }
+  .bio {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    row-gap: clamp(28px, 5vh, 56px);
+    padding-block: var(--section);
+  }
+  .bio__l {
+    grid-column: 1 / span 8;
+    max-width: 18ch;
+  }
+  .bio__p {
+    grid-column: 6 / span 7;
+    max-width: 52ch;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 64px var(--gutter);
+    padding-bottom: var(--section);
+  }
+  .col__h {
+    margin-bottom: 20px;
+  }
+  .col__h--edu {
+    margin-top: 64px;
+  }
+  .row {
+    display: grid;
+    gap: 2px;
+    padding: 14px 0;
+    min-height: 44px;
+    border-top: 1px solid var(--line);
+  }
+  .row__k {
+    font-size: var(--t-m);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+  }
+  .kit__row {
+    display: grid;
+    grid-template-columns: minmax(120px, 0.4fr) 1fr;
+    gap: 24px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .kit__row dt {
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .kit__row dd {
+    font-weight: 500;
+  }
+  .cross {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-block: 0 var(--section);
+    gap: var(--col-gap);
+  }
+  .cross__a {
+    display: grid;
+    gap: 8px;
+    min-height: 44px;
+    padding: clamp(28px, 5vw, 64px);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .cross__t {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    font-size: var(--t-xl);
+    font-weight: 580;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+  }
+  :global(html.no-flight) .ah__portrait canvas {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .ah__portrait {
+      right: var(--gutter);
+      width: 54vw;
+    }
+    .bio {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .bio__l,
+    .bio__p {
+      grid-column: 1 / -1;
+    }
+    .cols,
+    .cross {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .kit__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+  }
+</style>

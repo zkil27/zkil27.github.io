@@ -1,0 +1,10 @@
+{
+  "prompt": "Product photograph of one small brown corrugated cardboard shipping parcel lying flat, with a white thermal-printed shipping waybill label stuck on its top face: a fictional sender and recipient address block in small black print, a generic barcode, a large bold route code 'KYN-04', and a perforated tear-off strip. One strip of clear packing tape runs across the box. Corners slightly worn. Shot from directly overhead as a flat-lay, camera perpendicular to the object. Soft diffused key light from the top-left. The object is isolated and centered with generous empty margin and is fully in frame. Background is a perfectly flat, evenly lit solid chroma-key green (#00B140) backdrop with no gradient, no texture, no floor and no cast shadow on the backdrop. The object itself contains no green. All printed text is fictional and generic: no real brands, no real logos, no watermark. Photorealistic, sharp focus, high resolution. [Figma AI gpt-image-2.5-flare; keyed with ffmpeg chromakey (sampled backdrop), despill, edge lift; whites graded to paper; shadow derived from parcel.webp: alpha silhouette, contact blur 3 + cast blur 22, plum ink 0x0E0C14]\n",
+  "createdAt": "2026-11-29T17:25:25.609Z",
+  "derivedFrom": "parcel.webp",
+  "size": [
+    1088,
+    842
+  ],
+  "light": 315
+}

@@ -1,0 +1,674 @@
+@import '@fontsource-variable/inter-tight';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import 'lenis/dist/lenis.css';
+
+/* ── Two Worlds tokens ───────────────────────────────────────────────
+   One attribute, html[data-world="design"|"code"], picks the world. The crossing tweens --w
+   (0 light Design, 1 dark Code) inline on <html>; every colour below is mixed from it, so the
+   DOM and the 3D stage change together. Any element with [data-world] or [data-scope] re-mixes
+   the tokens for its own subtree (case pages, the static no-flight sections). See DESIGN.md. */
+:root {
+  --bg-d: #f1efea;
+  --bg-c: #0b0b0d;
+  --fg-d: #141416;
+  --fg-c: #eceae6;
+  --fg2-d: #5e5c58; /* 5.81:1 on #F1EFEA */
+  --fg2-c: #9a978f; /* 6.74:1 on #0B0B0D */
+  --line-d: rgb(20 20 22 / 0.12);
+  --line-c: rgb(236 234 230 / 0.12);
+  --accent: #b79cff; /* lavender, both worlds. A fill with dark text on light (8.07:1); text on dark (8.63:1) */
+  --on-accent: #141416;
+  --w: 0;
+
+  --f-sans: 'Inter Tight Variable', 'Inter Tight', system-ui, sans-serif;
+  --f-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --f-code: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace; /* code snippets only, never labels */
+  --t-mega: 22vw;
+  --t-xl: clamp(48px, 7vw, 128px);
+  --t-l: clamp(32px, 4vw, 64px);
+  --t-m: clamp(20px, 1.8vw, 28px);
+  --t-body: clamp(16px, 1.05vw, 18px);
+  --t-s: 13px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo.out */
+  --ease-inout: cubic-bezier(0.87, 0, 0.13, 1); /* expo.inOut */
+  --ease-spring: linear(0, 0.13 3.1%, 0.48 7.6%, 0.99 13.4%, 1.11 17.2%, 1.13 20.3%, 1.07 26.5%, 0.99 34%, 0.98 40%, 1 53%, 1);
+  --d-1: 200ms;
+  --d-2: 450ms;
+  --d-3: 700ms;
+  --d-4: 1000ms;
+  --d-tv: 860ms; /* the horizon wipe: picture off into the line, then on */
+
+  --gutter: clamp(20px, 3vw, 48px);
+  --col-gap: clamp(12px, 1.6vw, 28px);
+  --header-h: 72px;
+  --section: clamp(96px, 16vh, 200px);
+
+  /* the TV casing: an ink bezel round every page, its opening rounded and bowed like a tube */
+  --casing: #0b0b0d;
+  --bezel: clamp(6px, 0.9vw, 14px);
+  --crt-r: clamp(14px, 2.4vw, 34px);
+}
+html[data-world='code'],
+[data-world='code'],
+[data-scope='code'],
+html.no-flight [data-static-world='code'] {
+  --w: 1;
+}
+[data-world='design'],
+[data-scope='design'],
+html.no-flight [data-static-world='design'] {
+  --w: 0;
+}
+:root,
+[data-world],
+[data-scope],
+html.no-flight [data-static-world] {
+  --bg: color-mix(in srgb, var(--bg-c) calc(var(--w) * 100%), var(--bg-d));
+  --fg: color-mix(in srgb, var(--fg-c) calc(var(--w) * 100%), var(--fg-d));
+  --fg-2: color-mix(in srgb, var(--fg2-c) calc(var(--w) * 100%), var(--fg2-d));
+  --line: color-mix(in srgb, var(--line-c) calc(var(--w) * 100%), var(--line-d));
+  /* lavender text only where the world is dark; on light, accent text falls back to --fg */
+  --accent-text: var(--fg);
+  color-scheme: light;
+}
+html[data-world='code'],
+[data-world='code'],
+[data-scope='code'],
+html.no-flight [data-static-world='code'] {
+  --accent-text: var(--accent);
+  color-scheme: dark;
+}
+
+/* ── Base ─────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-sans);
+  font-size: var(--t-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+body {
+  min-height: 100svh;
+  overflow-x: clip;
+}
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+ul,
+ol {
+  list-style: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+h1,
+h2,
+h3 {
+  font-weight: 580;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.skip {
+  position: fixed;
+  left: calc(var(--bezel) + 12px);
+  top: calc(var(--bezel) + 12px);
+  z-index: 200;
+  padding: 12px 16px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateY(-180%);
+}
+.skip:focus-visible {
+  transform: none;
+}
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* accent words: serif italic, one or two per heading */
+.it {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+/* small labels: sentence case. In the Code world: 12px, +0.02em, tabular numerals. No mono. */
+.label {
+  font-size: var(--t-s);
+  line-height: 1.4;
+  color: var(--fg-2);
+}
+html[data-world='code'] .label,
+[data-scope='code'] .label,
+[data-world='code'] .label {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.num,
+time,
+html[data-world='code'] .label {
+  font-variant-numeric: tabular-nums;
+}
+.wrap {
+  padding-inline: var(--gutter);
+}
+.grid12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  padding-inline: var(--gutter);
+}
+.h-xl {
+  font-size: var(--t-xl);
+}
+.h-l {
+  font-size: var(--t-l);
+}
+.t-m {
+  font-size: var(--t-m);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+/* a plain text link with an arrow that nudges */
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+.go .icon {
+  transition: transform var(--d-2) var(--ease-out);
+}
+.go:hover .icon,
+.go:focus-visible .icon {
+  transform: translateX(5px);
+}
+/* the lavender pill: always dark text */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* ── Text roll (textRoll.ts builds the layers) ───────────────────── */
+.roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  line-height: 1.2;
+}
+.roll__a,
+.roll__b {
+  display: block;
+  transition: transform var(--d-2) var(--ease-out);
+}
+.roll__b {
+  position: absolute;
+  inset: 0;
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  transform: translateY(105%);
+}
+:is(a, button, [data-roll-host]):is(:hover, :focus-visible) .roll__a {
+  transform: translateY(-105%);
+}
+:is(a, button, [data-roll-host]):is(:hover, :focus-visible) .roll__b {
+  transform: none;
+}
+
+/* SplitText line masks: lines rise from below their own clip */
+.ln {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+html.has-motion [data-rise]:not(.is-risen) {
+  visibility: hidden;
+}
+
+/* ── Cursor label ────────────────────────────────────────────────── */
+.clabel {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 130;
+  padding: 5px 10px 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(var(--cx, -100px), var(--cy, -100px)) scale(var(--cs, 0.6));
+  transform-origin: 0 0;
+  transition: opacity var(--d-1) ease;
+}
+.clabel.is-on {
+  opacity: 1;
+}
+
+/* ── Shots: screenshots, or an honest placeholder in the world colours ── */
+.shot {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  aspect-ratio: var(--ratio, 16 / 10);
+}
+.shot > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.shot--ph {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.6em;
+  padding: clamp(16px, 4%, 56px);
+  container-type: inline-size;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--fg) 6%, var(--bg)) 0%, color-mix(in srgb, var(--accent) 22%, var(--bg)) 100%);
+  color: var(--fg);
+}
+.shot__name {
+  font-size: clamp(22px, 9cqi, 140px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+}
+.shot__sub {
+  font-size: clamp(12px, 2cqi, 32px);
+  color: var(--fg-2);
+}
+.shot__tag {
+  position: absolute;
+  bottom: clamp(12px, 4%, 48px);
+  right: clamp(12px, 4%, 48px);
+  padding: 0.35em 0.8em 0.42em;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: clamp(11px, 1.6cqi, 22px);
+  font-weight: 600;
+}
+
+/* ── The 3D stage ────────────────────────────────────────────────── */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+html.flight-ready .stage {
+  opacity: 1;
+}
+/* under the horizon wipe the wipe is the reveal: the stage and the name's DOM twin switch at once */
+html.vt-wipe .stage,
+html.vt-wipe .fl-name {
+  transition: none;
+}
+
+/* ── Flight overlay ──────────────────────────────────────────────── */
+.flight-track {
+  position: relative;
+  z-index: 0;
+  height: calc((var(--total) + 100) * 1lvh);
+  pointer-events: none;
+}
+.flight-ui {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+.fl-block {
+  position: absolute;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.fl-block.is-live {
+  pointer-events: auto;
+}
+html.js:not(.flight-on):not(.no-flight) .fl-block[data-first] {
+  opacity: 1;
+}
+/* things that only exist for the static fallback */
+.fl-static {
+  display: none;
+}
+/* the hero name's DOM twin: visible until the 3D name takes over (and for screen readers always) */
+.fl-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9vh;
+  font-size: var(--t-mega);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+  text-align: center;
+  white-space: nowrap;
+  transition: opacity 500ms ease;
+}
+html.flight-ready .fl-name {
+  opacity: 0;
+}
+
+/* the frame-matched image a panel hands to the case hero (and the ghost a hero shrinks back into) */
+.fl-ghost {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* ── No flight: reduced motion or no WebGL. Every chapter stacks as a normal page. ── */
+html.no-flight .stage,
+html.no-flight .flight-track {
+  display: none;
+}
+html.no-flight .flight-ui {
+  position: static;
+  pointer-events: auto;
+}
+html.no-flight .fl-block {
+  position: relative;
+  inset: auto !important;
+  opacity: 1 !important;
+  transform: none !important;
+  width: auto !important;
+  padding: var(--section) var(--gutter) 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+html.no-flight .fl-block:last-child {
+  padding-bottom: var(--section);
+}
+html.no-flight .fl-static {
+  display: block;
+}
+html.no-flight .fl-name {
+  position: static;
+  margin-top: 4vh;
+  text-align: left;
+}
+
+/* ── Lightbox ────────────────────────────────────────────────────── */
+.lb {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: transparent;
+  color: var(--fg-c);
+}
+.lb::backdrop {
+  background: transparent;
+}
+.lb__veil {
+  position: absolute;
+  inset: 0;
+  background: rgb(11 11 13 / 0.86);
+}
+.lb__fig {
+  position: absolute;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+.lb__fig img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.lb__close {
+  position: absolute;
+  right: var(--gutter);
+  top: 16px;
+  z-index: 2;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 560;
+}
+.lb__cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  text-align: center;
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: var(--t-m);
+  color: var(--fg2-c);
+}
+
+/* ── Page transitions ───────────────────────────────────────────────
+   Horizon wipe (html.vt-wipe), drawn as a TV switching channels: the old picture collapses
+   top and bottom into one lavender hairline across the middle of the glass (the horizon), and
+   the new page opens out of that line. The header, CV tab and TV casing are their own groups,
+   so they hold still like the set's chrome. The ground behind is the new page's --bg, so a
+   change within one world never dips to ink, and nothing flashes. Into a project (html.vt-hero):
+   the panel's frame-matched <img> and the case hero share view-transition-name hero-<slug>.
+   Reduced motion: a 200ms crossfade. */
+.vt-line {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 50%;
+  z-index: 140;
+  height: 1px;
+  background: var(--accent);
+  pointer-events: none;
+  display: none;
+  view-transition-name: vt-line;
+}
+html.vt-wipe .vt-line {
+  display: block;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-group(*) {
+  animation-duration: var(--d-3);
+  animation-timing-function: var(--ease-inout);
+}
+html.vt-wipe::view-transition {
+  background: var(--bg);
+}
+html.vt-wipe::view-transition-old(root) {
+  transform-origin: 50% 50%;
+  animation: vt-off var(--d-tv) linear both;
+}
+html.vt-wipe::view-transition-new(root) {
+  animation: vt-on var(--d-tv) linear both;
+}
+html.vt-wipe::view-transition-group(vt-line) {
+  animation: none;
+  z-index: 50;
+}
+html.vt-wipe::view-transition-new(vt-line) {
+  animation: vt-line var(--d-tv) linear both;
+}
+html.vt-wipe[data-world='code']::view-transition-new(vt-line) {
+  animation-name: vt-line-ink;
+}
+html.vt-hero::view-transition-group(root) {
+  animation: none;
+}
+html.vt-hero::view-transition-new(root) {
+  animation: vt-fade 400ms ease 300ms both;
+}
+html.vt-hero::view-transition-group(site-header),
+html.vt-hero::view-transition-group(cv-tab) {
+  z-index: 60;
+}
+/* one timeline for the three parts: off (0 to 44%), the line holds, on (48% to 100%) */
+@keyframes vt-off {
+  0% {
+    transform: scale(1, 1);
+    animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0); /* expo.in: the picture gives way all at once */
+  }
+  44% {
+    transform: scale(1.015, 0.002);
+    opacity: 1;
+  }
+  46%,
+  100% {
+    transform: scale(1.015, 0.002);
+    opacity: 0;
+  }
+}
+@keyframes vt-on {
+  0%,
+  48% {
+    clip-path: inset(50% 0 50% 0);
+    animation-timing-function: var(--ease-out);
+  }
+  100% {
+    clip-path: inset(0);
+  }
+}
+/* the line's afterglow: it burns hottest as the picture collapses into it, then cools back to
+   lavender and decays on a long tail. Hot is ink-violet on paper (lavender washes out on a light
+   ground) and lavender-white with a faint bloom on ink. Opacity and filter only, never a flash. */
+@keyframes vt-line {
+  0%,
+  30% {
+    opacity: 0;
+    filter: brightness(0.45) saturate(1.2) drop-shadow(0 0 2px rgb(42 33 64 / 0.4));
+  }
+  42%,
+  50% {
+    opacity: 1;
+    filter: brightness(0.45) saturate(1.2) drop-shadow(0 0 2px rgb(42 33 64 / 0.4));
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1);
+  }
+  100% {
+    opacity: 0;
+    filter: brightness(1) saturate(1) drop-shadow(0 0 0 rgb(42 33 64 / 0));
+  }
+}
+@keyframes vt-line-ink {
+  0%,
+  30% {
+    opacity: 0;
+    filter: saturate(0.55) brightness(1.4) drop-shadow(0 0 3px rgb(183 156 255 / 0.85));
+  }
+  42%,
+  50% {
+    opacity: 1;
+    filter: saturate(0.55) brightness(1.4) drop-shadow(0 0 3px rgb(183 156 255 / 0.85));
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1);
+  }
+  100% {
+    opacity: 0;
+    filter: saturate(1) brightness(1) drop-shadow(0 0 0 rgb(183 156 255 / 0));
+  }
+}
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  ::view-transition-old(root) {
+    animation: vt-fade 200ms ease reverse both !important;
+  }
+  ::view-transition-new(root) {
+    animation: vt-fade 200ms ease both !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --header-h: 60px;
+  }
+  .grid12 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

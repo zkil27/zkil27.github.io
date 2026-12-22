@@ -1,0 +1,16 @@
+---
+/* Home: the full flight. Arrival on "ESCUETA", through the U into the light Design world, down
+   through the horizon into the dark Code world, then out to both worlds at once and contact. */
+import Base from '../layouts/Base.astro';
+import Flight from '../components/Flight.astro';
+import { getProjects } from '../data/projects';
+const projects = await getProjects();
+---
+<Base
+  title="John Ezekiel Escueta: design engineer"
+  description="Design engineer in Cavite, PH. I design interfaces and build the systems behind them: design systems, product UI, full-stack builds and AI automation."
+  flight
+  footer={false}
+>
+  <Flight mode="home" projects={projects} />
+</Base>

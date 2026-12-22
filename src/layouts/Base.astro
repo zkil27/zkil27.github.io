@@ -1,0 +1,101 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import interTight from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
+import Header from '../components/Header.astro';
+import CVTab from '../components/CVTab.astro';
+import Footer from '../components/Footer.astro';
+import Crt from '../components/Crt.astro';
+export type World = 'design' | 'code';
+interface Props {
+  title: string;
+  description: string;
+  /** the page's world: light Design or dark Code (html[data-world]) */
+  world?: World;
+  /** a flight page: the 3D camera flight owns the scroll (home, /design, /code) */
+  flight?: boolean;
+  footer?: boolean;
+}
+const { title, description, world = 'design', flight = false, footer = true } = Astro.props;
+// social images need an absolute URL: only when astro.config has `site`
+const og = Astro.site ? new URL('/og.png', Astro.site).href : null;
+---
+<!doctype html>
+<html lang="en" data-world={world} class="no-flight">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <!-- the TV casing frames every page in ink, so the browser chrome matches it in both worlds -->
+    <meta name="theme-color" content="#0b0b0d" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {og && <meta property="og:title" content={title} />}
+    {og && <meta property="og:description" content={description} />}
+    {og && <meta property="og:image" content={og} />}
+    {og && <meta name="twitter:card" content="summary_large_image" />}
+    {og && <meta name="twitter:image" content={og} />}
+    <link rel="preload" href={interTight} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        var off = '';
+        d.classList.add('js');
+        try {
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) off = 'reduced motion is on';
+          else d.classList.add('has-motion');
+          if (/[?&]noflight\b/.test(location.search)) off = 'the ?noflight parameter';
+          if (!off) {
+            // WebGL probe, cached per session; a context is created once and released at once.
+            // Only success is cached: a failure (a GPU reset, a context limit) is retried on the next load.
+            if (sessionStorage.getItem('tw-gl') !== '1') {
+              var c = document.createElement('canvas');
+              var g = c.getContext('webgl2') || c.getContext('webgl');
+              if (g && g.getExtension('WEBGL_lose_context')) g.getExtension('WEBGL_lose_context').loseContext();
+              if (g) sessionStorage.setItem('tw-gl', '1');
+              else off = 'WebGL is unavailable';
+            }
+          }
+          if (!off && location.pathname === '/' && !sessionStorage.getItem('tw-intro') && !sessionStorage.getItem('tw-resume')) d.classList.add('is-intro');
+          // the set powers on once per session: the first page starts behind dark glass (Crt.astro)
+          if (d.classList.contains('has-motion') && !sessionStorage.getItem('tw-on')) {
+            d.classList.add('tv-boot');
+            sessionStorage.setItem('tw-on', '1');
+          }
+        } catch (e) {
+          off = 'the start-up check failed';
+        }
+        // the static page is the default (no JS, no WebGL, reduced motion); the flight opts in
+        if (!off) d.classList.remove('no-flight');
+        else {
+          d.dataset.flightOff = off;
+          console.info('[two-worlds] showing the static page: ' + off);
+        }
+        // nothing waits on a script that never runs
+        setTimeout(function () {
+          d.classList.add('rise-failsafe');
+        }, 3000);
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip" href={flight ? '#flight-ui' : '#main'}>Skip to content</a>
+    <Header flight={flight} />
+    <CVTab />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {footer && <Footer />}
+    <Crt />
+    <div class="vt-line" aria-hidden="true"></div>
+    <script>
+      import '../lib/init';
+    </script>
+  </body>
+</html>
+<style is:global>
+  html.rise-failsafe [data-rise] {
+    visibility: visible !important;
+  }
+</style>

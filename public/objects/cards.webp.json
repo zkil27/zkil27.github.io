@@ -1,0 +1,13 @@
+{
+  "prompt": "Product photograph of a small loosely fanned stack of four printed matte white cards lying flat, like a designer's printed component swatches. Each card shows one simple generic interface component printed in deep navy blue, warm grey and a coral red accent: a rounded button, a text input field with a label, a toggle switch, and a small status badge. Tiny fictional spec labels in the corners. No words longer than one or two generic labels. Shot from directly overhead as a flat-lay, camera perpendicular to the object. Soft diffused key light from the top-left. The object is isolated and centered with generous empty margin and is fully in frame. Background is a perfectly flat, evenly lit solid chroma-key green (#00B140) backdrop with no gradient, no texture, no floor and no cast shadow on the backdrop. The object itself contains no green and no teal. All printed text is fictional and generic: no real brands, no real logos, no watermark. Photorealistic, sharp focus, high resolution. [Figma AI gpt-image-2.5-flare; keyed with ffmpeg chromakey (sampled backdrop), despill, edge lift; whites graded to paper]\n",
+  "createdAt": "2026-11-29T16:25:10.919Z",
+  "project": "bayanhealth-ds",
+  "realCm": 24,
+  "pxPerCm": 32,
+  "pad": 64,
+  "size": [
+    896,
+    512
+  ],
+  "light": 315
+}

@@ -1,0 +1,29 @@
+{
+  "repo": "https://github.com/zkil27/crowmmunity",
+  "snippets": [
+    {
+      "file": "supabase/functions/_shared/convergence.ts",
+      "lang": "ts",
+      "start": 86,
+      "end": 102,
+      "title": "Match report to case",
+      "code": "for (const c of cases) {\n  if (c.categoryId !== report.categoryId || !isOpen(c)) continue;\n  const distanceM = haversineM(report.location, c.anchor);\n  if (distanceM > rule.groupRadiusM) continue;\n  if (Math.abs(report.capturedAt.getTime() - c.lastCapturedAt.getTime()) > windowMs) continue;\n\n  if (reportTokens.size === 0 || c.tokens.size === 0) {\n    candidates.push({ caseId: c.id, jaccard: 0, distanceM, confidence: 'low' });\n    continue;\n  }\n  const j = jaccard(reportTokens, c.tokens);\n  if (j >= matchThreshold) candidates.push({ caseId: c.id, jaccard: j, distanceM, confidence: 'normal' });\n}\n\nif (candidates.length === 0) return null;\ncandidates.sort((x, y) => y.jaccard - x.jaccard || x.distanceM - y.distanceM);\nreturn candidates[0];"
+    },
+    {
+      "file": "supabase/functions/_shared/convergence.ts",
+      "lang": "ts",
+      "start": 49,
+      "end": 68,
+      "title": "Normalize words, Jaccard score",
+      "code": "/** Lowercase, drop punctuation/digits, remove stopwords, map to canonical lexicon terms. */\nexport function normalize(\n  text: string,\n  lexicon: Lexicon,\n  stopwords: ReadonlySet<string> = STOPWORDS,\n): Set<string> {\n  const words = text\n    .toLowerCase()\n    .replace(/[^\\p{L}\\s]/gu, ' ')\n    .split(/\\s+/)\n    .filter((w) => w.length > 0 && !stopwords.has(w));\n  return new Set(words.map((w) => lexicon.get(w) ?? w));\n}\n\nexport function jaccard(a: ReadonlySet<string>, b: ReadonlySet<string>): number {\n  if (a.size === 0 && b.size === 0) return 0;\n  let shared = 0;\n  for (const t of a) if (b.has(t)) shared++;\n  return shared / (a.size + b.size - shared);\n}"
+    },
+    {
+      "file": "supabase/functions/_lib/caseOps.ts",
+      "lang": "ts",
+      "start": 76,
+      "end": 90,
+      "title": "Claim each alert once",
+      "code": "// Two reports landing at once can both cross the threshold. alerts_sent's primary key decides who\n// actually gets this alert: only the rows this call inserted are notified.\nconst { data: claimed } = await db\n  .from('alerts_sent')\n  .upsert([...recipients.keys()].map((user_id) => ({ case_id: caseRow.id, user_id })),\n    { onConflict: 'case_id,user_id', ignoreDuplicates: true })\n  .select('user_id');\nconst userIds = (claimed ?? []).map((r) => r.user_id as string);\nif (userIds.length === 0) return;\n\nconst title = `${category.label} near you`;\nconst body = `Neighbors reported this${purok?.name ? ` near ${purok.name}` : ''}. Tap to see.`;\nawait db.from('notifications').insert(userIds.map((user_id) => ({\n  user_id, type: 'hazard_alert', title, body, case_id: caseRow.id,\n})));"
+    }
+  ]
+}

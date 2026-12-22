@@ -1,0 +1,10 @@
+{
+  "prompt": "Product photograph of one kraft paper coffee bag lying flat with its top folded down and closed with a tin tie, a plain off-white stamped label reading 'HOUSE BLEND / MEDIUM ROAST / 250 G' in dark brown ink, and a small paper café order ticket tucked under one corner with a fictional handwritten order. Shot from directly overhead as a flat-lay, camera perpendicular to the object. Soft diffused key light from the top-left. The object is isolated and centered with generous empty margin and is fully in frame. Background is a perfectly flat, evenly lit solid chroma-key green (#00B140) backdrop with no gradient, no texture, no floor and no cast shadow on the backdrop. The object itself contains no green. All printed text is fictional and generic: no real brands, no real logos, no watermark. Photorealistic, sharp focus, high resolution. [Figma AI gpt-image-2.5-flare; keyed with ffmpeg chromakey (sampled backdrop), despill, edge lift; whites graded to paper; shadow derived from coffee.webp: alpha silhouette, contact blur 3 + cast blur 22, plum ink 0x0E0C14]\n",
+  "createdAt": "2026-11-29T17:25:25.615Z",
+  "derivedFrom": "coffee.webp",
+  "size": [
+    610,
+    960
+  ],
+  "light": 315
+}

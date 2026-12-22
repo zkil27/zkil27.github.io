@@ -1,0 +1,66 @@
+---
+/* A slim tab on the right edge in the world's colours: "CV" set vertically. Hover or focus
+   slides it out on a spring to show "Download"; click downloads the PDF. Hidden on phones. */
+import { LINKS } from '../lib/text';
+---
+<a class="cv" href={LINKS.resume} download="John_Ezekiel_Escueta_Resume.pdf" aria-label="Download résumé, PDF, 124 KB">
+  <span class="cv__t" aria-hidden="true">CV</span>
+  <span class="cv__get" aria-hidden="true">Download ↓</span>
+</a>
+<style>
+  .cv {
+    --peek: 30px;
+    position: fixed;
+    right: var(--bezel); /* slides out from under the TV casing */
+    top: 50%;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 128px;
+    height: 112px;
+    padding-left: 8px;
+    border: 1px solid var(--line);
+    border-right: 0;
+    border-radius: 6px 0 0 6px;
+    background: var(--bg);
+    color: var(--fg);
+    view-transition-name: cv-tab;
+    transform: translate(calc(100% - var(--peek)), -50%);
+    transition:
+      transform var(--d-3) var(--ease-spring),
+      background-color var(--d-2) ease;
+  }
+  .cv:hover,
+  .cv:focus-visible {
+    transform: translate(0, -50%);
+  }
+  .cv__t {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    font-size: 13px;
+    font-weight: 620;
+    letter-spacing: 0.06em;
+  }
+  .cv__get {
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .cv::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  @media (max-width: 760px) {
+    .cv {
+      display: none;
+    }
+  }
+</style>

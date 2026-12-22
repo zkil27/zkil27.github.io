@@ -1,0 +1,46 @@
+---
+/* A screenshot, or an honest placeholder in the world's colours (the DOM twin of the 3D
+   placeholder texture): the project name, a sub line and a lavender "placeholder" tag. */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { media } from '../lib/media';
+interface Props {
+  src?: string;
+  img?: ImageMetadata;
+  alt: string;
+  title: string;
+  sub?: string;
+  ratio?: string;
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+  /** view-transition-name for the panel → hero morph */
+  vt?: string;
+  [k: `data-${string}`]: string | undefined;
+}
+const { src, img: given, alt, title, sub, ratio = '16 / 10', sizes = '(max-width: 760px) 100vw, 50vw', eager = false, class: cls, vt, ...rest } = Astro.props;
+const img = given ?? media(src);
+const style = [`--ratio: ${ratio}`, vt && `view-transition-name: ${vt}`].filter(Boolean).join('; ');
+const widths = img ? [480, 800, 1200, 1600, 2400].filter((w) => w <= img.width) : [];
+---
+{
+  img ? (
+    <div class:list={['shot', cls]} style={style} {...rest}>
+      <Image src={img} alt={alt} widths={widths.length ? widths : [img.width]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} format="webp" quality={82} />
+    </div>
+  ) : (
+    <div class:list={['shot', 'shot--ph', cls]} style={style} role="img" aria-label={`${alt} (placeholder until the screenshot is added)`} {...rest}>
+      <span class="shot__tag" aria-hidden="true">
+        placeholder
+      </span>
+      <span class="shot__name" aria-hidden="true">
+        {title}
+      </span>
+      {sub && (
+        <span class="shot__sub" aria-hidden="true">
+          {sub}
+        </span>
+      )}
+    </div>
+  )
+}

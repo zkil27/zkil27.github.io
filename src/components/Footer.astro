@@ -1,0 +1,24 @@
+---
+/* The footer on non-flight pages: the contact block on the page's own world colours, separated
+   by one hairline (the horizon), plus a one-line colophon. */
+import Contact from './Contact.astro';
+---
+<footer class="ft wrap" aria-labelledby="ft-h">
+  <span id="contact" class="ft__anchor" tabindex="-1"></span>
+  <Contact headingId="ft-h" />
+  <p class="ft__colo label">Set in Inter Tight and Instrument Serif. Built with Astro, three.js and GSAP in Cavite, PH.</p>
+</footer>
+<style>
+  .ft {
+    position: relative;
+    display: grid;
+    gap: clamp(40px, 8vh, 96px);
+    padding-block: var(--section) 28px;
+    border-top: 1px solid var(--line);
+  }
+  .ft__anchor {
+    position: absolute;
+    top: 0;
+    outline: none;
+  }
+</style>

@@ -1,0 +1,29 @@
+{
+  "repo": "https://github.com/zkil27/Web-Ai-Tracker",
+  "snippets": [
+    {
+      "file": "mcp/server.js",
+      "lang": "js",
+      "start": 30,
+      "end": 45,
+      "title": "Single-use plan store",
+      "code": "return {\n  put(plan) {\n    sweep();\n    const id = crypto.randomBytes(6).toString('base64url');\n    plans.set(id, plan);\n    return id;\n  },\n  // Taking a plan removes it, so the same plan can never be applied twice.\n  take(id) {\n    sweep();\n    const plan = plans.get(id);\n    plans.delete(id);\n    return plan || null;\n  },\n  get size() { return plans.size; },\n};"
+    },
+    {
+      "file": "agent.js",
+      "lang": "js",
+      "start": 1111,
+      "end": 1126,
+      "title": "Gemini function-call loop",
+      "code": "for (let round = 1; ; round += 1) {\n  const calls = response.functionCalls || [];\n  if (calls.length === 0) {\n    // Words alongside cards mean something still needs saying, such as which account an item used.\n    if (response.text && !leaksReasoning(response.text, tools)) {\n      return finish(response.text, { ...progress, followUp: progress.cards.length > 0 });\n    }\n    if (progress.summaries.length > 0) return finish(progress.summaries.join(' '), progress);\n    throw new AgentError(UNREADABLE_MESSAGE, 422);\n  }\n\n  // The sign shortcut can only speak for a message that is one item.\n  ctx.signOverride = calls.length === 1 ? leadingSign(userMessage) : null;\n\n  const results = await timer.time('tools', () => runTools(calls, ctx));\n  results.forEach(record);"
+    },
+    {
+      "file": "plan.js",
+      "lang": "js",
+      "start": 995,
+      "end": 1009,
+      "title": "Undo entry per write",
+      "code": "for (const write of byKind('txn_delete')) {\n  try {\n    await ynab.deleteTransaction(write.id);\n    succeeded(write);\n    undoWrites.push({ kind: 'txn_create', payload: write.restore });\n  } catch (err) { failed(write, err); }\n}\n\nfor (const write of byKind('sched_create')) {\n  try {\n    const saved = await ynab.createScheduledTransaction(write.payload);\n    succeeded(write);\n    if (saved && saved.id) undoWrites.push({ kind: 'sched_delete', id: saved.id, before: scheduledPayload(saved) });\n  } catch (err) { failed(write, err); }\n}"
+    }
+  ]
+}

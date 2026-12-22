@@ -1,0 +1,17 @@
+---
+/* /design: the shareable Design-only entry. Light only, the mirror of /code: a short "Design" title intro,
+   the Design S-curve, then contact. */
+import Base from '../layouts/Base.astro';
+import Flight from '../components/Flight.astro';
+import { getProjects } from '../data/projects';
+const projects = await getProjects();
+---
+<Base
+  title="Design: John Ezekiel Escueta"
+  description="Interface design by John Ezekiel Escueta: design systems, product UI and UX audits."
+  world="design"
+  flight
+  footer={false}
+>
+  <Flight mode="design" projects={projects} />
+</Base>

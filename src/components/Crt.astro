@@ -1,0 +1,368 @@
+---
+/**
+ * The TV glass, over every page: a faint grain, then a thin ink bezel whose opening has rounded
+ * corners and edges bowed out like a tube's face. The 3D picture's matching bulge is the warp in
+ * lib/three/crt.ts; DOM type stays flat and crisp.
+ *
+ * The grain only moves while there is input (scroll, wheel, pointer, touch), at 12fps, and holds
+ * still 700ms after the last one. With reduced motion it never moves. Nothing flickers at rest.
+ * Persisted across ClientRouter swaps, and kept above them as its own view-transition group.
+ *
+ * The glass catches the room: one soft highlight, upper left, that drifts a few px against the
+ * pointer (eased, never on its own), and a thin light catch along the top-left curve of the
+ * opening. Paper barely shows it; ink shows it more, as real glass does. Still with reduced motion.
+ *
+ * Standby: after 90s with no input, or on coming back to the tab after 30s away, the picture
+ * dims a little and the wordmark's round dot, the set's power light, dims with it
+ * (html.is-standby, Header.astro). Any input powers it back on: the veil parts from a lavender
+ * line across the middle, the same gesture as the channel change. Content is never hidden;
+ * the veil is a few percent of ink. With reduced motion the state changes without movement.
+ *
+ * Power on: the glass is smoked, like Brionvega's Black ST/201, whose screen is invisible until
+ * the set is on. The first page of a session starts dark (html.tv-boot, from Base.astro's head
+ * script, never with reduced motion) and warms up in CSS from the first paint: 0.5s dark, then
+ * 1.1s up. It never waits on a script; any input clears it in 220ms.
+ *
+ * Damper wires: a Trinitron's aperture grille is held by two fine wires across the face, seen
+ * only on light pictures. Two static hairlines at a third and two thirds, light world only, at
+ * 5% ink. Not scanlines: two lines, still, and gone in the dark world.
+ */
+const grain = `<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='1.8' intercept='-0.4'/><feFuncG type='linear' slope='1.8' intercept='-0.4'/><feFuncB type='linear' slope='1.8' intercept='-0.4'/></feComponentTransfer></filter><rect width='160' height='160' filter='url(%23n)'/></svg>`;
+const grainUri = `url("data:image/svg+xml,${grain.replace(/"/g, "'").replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
+---
+<div class="tv" aria-hidden="true" transition:persist="tv" style={`--grain:${grainUri}`}>
+  <div class="tv__grain"></div>
+  <div class="tv__wires"></div>
+  <div class="tv__smoke"></div>
+  <div class="tv__glass">
+    <div class="tv__sheen"><span class="tv__sheen-blob"></span></div>
+    <div class="tv__standby"><span></span><span></span></div>
+    <span class="tv__wake"></span>
+  </div>
+  <svg class="tv__case" width="100%" height="100%" focusable="false"><path fill-rule="evenodd" /></svg>
+</div>
+
+<script>
+  const tv = document.querySelector<HTMLElement>('.tv');
+  if (tv && !tv.dataset.ready) {
+    tv.dataset.ready = '1';
+    const glass = tv.querySelector<HTMLElement>('.tv__glass')!;
+    const path = tv.querySelector<SVGPathElement>('.tv__case path')!;
+    const grain = tv.querySelector<HTMLElement>('.tv__grain')!;
+
+    /* ── the bezel: outer rect minus the bowed, rounded opening ── */
+    const draw = () => {
+      // the layer's own box: innerWidth would include the page scrollbar
+      const W = tv.clientWidth;
+      const H = tv.clientHeight;
+      const g = glass.getBoundingClientRect();
+      const b = g.left;
+      const r = Math.min(parseFloat(getComputedStyle(glass).borderTopLeftRadius) || 0, g.width / 2, g.height / 2);
+      // each edge bows out by 0.25% of its length; a quadratic's control sits at twice the sag
+      const bx = g.width * 0.0025 * 2;
+      const by = g.height * 0.0025 * 2;
+      const L = b, T = b, R = W - b, B = H - b;
+      const f = (n: number) => n.toFixed(2);
+      path.setAttribute(
+        'd',
+        `M0 0H${W}V${H}H0Z` +
+          `M${f(L + r)} ${f(T)}Q${f(W / 2)} ${f(T - bx)} ${f(R - r)} ${f(T)}` +
+          `A${f(r)} ${f(r)} 0 0 1 ${f(R)} ${f(T + r)}Q${f(R + by)} ${f(H / 2)} ${f(R)} ${f(B - r)}` +
+          `A${f(r)} ${f(r)} 0 0 1 ${f(R - r)} ${f(B)}Q${f(W / 2)} ${f(B + bx)} ${f(L + r)} ${f(B)}` +
+          `A${f(r)} ${f(r)} 0 0 1 ${f(L)} ${f(B - r)}Q${f(L - by)} ${f(H / 2)} ${f(L)} ${f(T + r)}` +
+          `A${f(r)} ${f(r)} 0 0 1 ${f(L + r)} ${f(T)}Z`,
+      );
+      tv.classList.add('is-drawn');
+    };
+    // the box changes with the window and when a page gains or loses its scrollbar
+    let rz = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(rz);
+      rz = requestAnimationFrame(draw);
+    }).observe(tv);
+    draw();
+
+    /* ── the grain: moves at 12fps while there is input, still otherwise ── */
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let until = 0;
+    let timer = 0;
+    const step = () => {
+      timer = 0;
+      if (still.matches || document.hidden || performance.now() > until) return;
+      // whole-pixel jumps inside one tile, so the specks never smear
+      const x = -Math.floor(Math.random() * 160);
+      const y = -Math.floor(Math.random() * 160);
+      grain.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      timer = window.setTimeout(step, 1000 / 12);
+    };
+    const arm = () => {
+      until = performance.now() + 700;
+      if (!timer && !still.matches) step();
+    };
+    for (const t of ['scroll', 'wheel', 'pointermove', 'touchmove']) addEventListener(t, arm, { passive: true, capture: true });
+
+    /* ── the reflection: drifts against the pointer, eased by a CSS transition ── */
+    const sheen = tv.querySelector<HTMLElement>('.tv__sheen')!;
+    let aim = 0;
+    addEventListener(
+      'pointermove',
+      (e) => {
+        if (still.matches || e.pointerType !== 'mouse' || aim) return;
+        aim = requestAnimationFrame(() => {
+          aim = 0;
+          sheen.style.setProperty('--sx', ((e.clientX / innerWidth) * 2 - 1).toFixed(3));
+          sheen.style.setProperty('--sy', ((e.clientY / innerHeight) * 2 - 1).toFixed(3));
+        });
+      },
+      { passive: true },
+    );
+
+    /* ── standby: dims when nobody is there, powers on from the line ── */
+    const html = document.documentElement;
+    const veil = tv.querySelector<HTMLElement>('.tv__standby')!;
+    const halves = [...veil.children] as HTMLElement[];
+    const wakeLine = tv.querySelector<HTMLElement>('.tv__wake')!;
+    const IDLE = 90_000;
+    const AWAY = 30_000;
+    let asleep = false;
+    let idle = 0;
+    let hiddenAt = 0;
+    let fade: Animation | null = null;
+    let parting: Animation[] = [];
+    const sleep = (instant = false) => {
+      if (asleep) return;
+      asleep = true;
+      html.classList.add('is-standby');
+      parting.forEach((a) => a.cancel());
+      veil.style.opacity = '1';
+      if (!instant && !still.matches) fade = veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1600, easing: 'ease' });
+    };
+    const wake = () => {
+      if (!asleep) return;
+      asleep = false;
+      html.classList.remove('is-standby');
+      fade?.cancel();
+      fade = null;
+      if (still.matches) {
+        veil.style.opacity = '0';
+        return;
+      }
+      // the two halves of the veil part from the middle, out of the line
+      const ease = 'cubic-bezier(0.16, 1, 0.3, 1)';
+      parting = halves.map((h) => h.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(0)' }], { duration: 560, easing: ease, fill: 'forwards' }));
+      wakeLine.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: 760, easing: 'cubic-bezier(0.2, 0.6, 0.3, 1)' });
+      parting[0].finished
+        .then(() => {
+          if (asleep) return;
+          veil.style.opacity = '0';
+          parting.forEach((a) => a.cancel());
+          parting = [];
+        })
+        .catch(() => {});
+    };
+    const poke = () => {
+      wake();
+      clearTimeout(idle);
+      idle = window.setTimeout(() => sleep(), IDLE);
+    };
+    for (const t of ['pointermove', 'pointerdown', 'wheel', 'scroll', 'keydown', 'touchstart']) addEventListener(t, poke, { passive: true, capture: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        hiddenAt = performance.now();
+        clearTimeout(idle);
+      } else if (hiddenAt && performance.now() - hiddenAt > AWAY) sleep(true);
+      else poke();
+    });
+    poke();
+
+    /* ── power on: the warm-up itself is CSS (it must not wait on this script); input clears it ── */
+    const smoke = tv.querySelector<HTMLElement>('.tv__smoke')!;
+    if (html.classList.contains('tv-boot')) {
+      const done = () => html.classList.remove('tv-boot');
+      smoke.addEventListener('animationend', done, { once: true });
+      const skip = () => {
+        if (!html.classList.contains('tv-boot')) return;
+        // carry on from wherever the warm-up is, faster
+        smoke.style.opacity = getComputedStyle(smoke).opacity;
+        done();
+        void smoke.offsetWidth;
+        smoke.style.transition = 'opacity 220ms ease-out';
+        smoke.style.opacity = '0';
+      };
+      for (const t of ['keydown', 'wheel', 'pointerdown', 'touchstart']) addEventListener(t, skip, { once: true, passive: true, capture: true });
+    }
+  }
+</script>
+
+<style>
+  .tv {
+    position: fixed;
+    inset: 0;
+    z-index: 190; /* over the header, CV tab, cursor label and wipe; under the skip link */
+    pointer-events: none;
+    view-transition-name: tv;
+    contain: strict;
+  }
+  /* the specks: one 160px tile on a layer one tile larger than the screen, so a jump is a
+     compositor move, never a repaint; ink world shows them a little stronger */
+  .tv__grain {
+    position: absolute;
+    inset: 0 -160px -160px 0;
+    background: var(--grain) 0 0 / 160px 160px repeat;
+    opacity: calc(0.035 + var(--w) * 0.02);
+    will-change: transform;
+  }
+  /* the smoked glass (Brionvega Black ST/201): with the set off the tube is dark, with a faint
+     sheen high on the left where the room light catches its curve. Clear whenever it is on. */
+  .tv__smoke {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(90% 70% at 28% 18%, rgb(255 255 255 / 0.05), transparent 60%),
+      var(--casing);
+    opacity: 0;
+  }
+  /* the warm-up runs from the first paint: dark for half a second, then the picture comes up
+     through the glass, slow at first like a tube heating. 1.6s in all, whatever the scripts do. */
+  :global(html.tv-boot) .tv__smoke {
+    animation: tv-warm 1100ms cubic-bezier(0.45, 0, 0.2, 1) 500ms both;
+  }
+  @keyframes tv-warm {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  /* Trinitron damper wires: two hairlines across the face, light world only */
+  .tv__wires {
+    position: absolute;
+    inset: var(--bezel);
+    opacity: calc((1 - var(--w)) * 0.05);
+  }
+  .tv__wires::before,
+  .tv__wires::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 33.3%;
+    height: 1px;
+    background: #141416;
+  }
+  .tv__wires::after {
+    top: 66.7%;
+  }
+  /* the opening; until the bowed bezel is drawn (or with no JS) its shadow is the casing */
+  .tv__glass {
+    position: absolute;
+    inset: var(--bezel);
+    border-radius: var(--crt-r);
+    box-shadow:
+      inset 0 0 calc(var(--bezel) * 4) rgb(0 0 0 / 0.1),
+      0 0 0 100vmax var(--casing);
+  }
+  /* the glass clips what sits on it: the reflection and the standby veil */
+  .tv__glass {
+    overflow: hidden;
+  }
+  /* the reflection: white, so it lightens; paper needs more of it to show at all */
+  .tv__sheen {
+    --sx: 0;
+    --sy: 0;
+    --a: calc(0.26 - var(--w) * 0.21);
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .tv__sheen-blob {
+    position: absolute;
+    left: -14%;
+    top: -34%;
+    width: 64%;
+    height: 70%;
+    border-radius: 50%;
+    /* an eased falloff in six stops, so no rim shows where the light ends */
+    background: radial-gradient(
+      closest-side,
+      rgb(255 255 255 / var(--a)),
+      rgb(255 255 255 / calc(var(--a) * 0.62)) 25%,
+      rgb(255 255 255 / calc(var(--a) * 0.33)) 45%,
+      rgb(255 255 255 / calc(var(--a) * 0.14)) 65%,
+      rgb(255 255 255 / calc(var(--a) * 0.04)) 82%,
+      rgb(255 255 255 / 0)
+    );
+    transform: translate(calc(var(--sx) * -10px), calc(var(--sy) * -6px)) rotate(-14deg);
+    transition: transform 1100ms var(--ease-out);
+  }
+  /* the light catch along the top-left curve, where the bezel meets the glass */
+  .tv__sheen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 1.5px 1.5px 0 rgb(255 255 255 / calc(0.75 - var(--w) * 0.62));
+    -webkit-mask-image: radial-gradient(130% 100% at 0% 0%, #000, transparent 38%);
+    mask-image: radial-gradient(130% 100% at 0% 0%, #000, transparent 38%);
+  }
+  /* standby: a few percent of ink, in two halves that part from the middle on wake */
+  .tv__standby {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    opacity: 0;
+  }
+  .tv__standby > span {
+    background: rgb(11 11 13 / calc(0.07 + var(--w) * 0.1));
+    transform-origin: 50% 0%;
+  }
+  .tv__standby > span + span {
+    transform-origin: 50% 100%;
+  }
+  .tv__wake {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0;
+  }
+  .tv.is-drawn .tv__glass {
+    box-shadow: inset 0 0 calc(var(--bezel) * 4) rgb(0 0 0 / 0.1);
+  }
+  .tv__case {
+    position: absolute;
+    inset: 0;
+    fill: var(--casing);
+    overflow: visible;
+  }
+  @media print {
+    .tv {
+      display: none;
+    }
+  }
+</style>
+<style is:global>
+  /* no page scrollbar: the casing runs unbroken to the window's edge. The page still scrolls
+     (wheel, touch, keys); flight pages show progress on the header hairline. Inner scrollers
+     (code snippets, the lightbox) keep their own bars. */
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+  ::view-transition-group(tv) {
+    z-index: 90;
+    animation: none;
+  }
+  ::view-transition-old(tv) {
+    display: none;
+  }
+  ::view-transition-new(tv) {
+    animation: none;
+  }
+</style>

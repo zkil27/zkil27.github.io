@@ -1,0 +1,43 @@
+---
+order: 3
+id: OBJ_03
+title: Budget AI
+tracks: money
+year: 2026
+role: Designer & engineer (personal project)
+channel: code
+disciplines: [code]
+world: code
+ledes:
+  code: "An MCP server and PWA where every AI write to a real budget is a signed, expiring, undoable plan."
+tagline: "AI writes to a real budget, every change *undoable*."
+cover: work/budget-ai/cover.webp
+gallery:
+  - { src: work/budget-ai/01.webp, alt: "Three phone screens of the Budget AI PWA on sample data: today's logged spending under a daily allowance bar, the history by day, and balances with wallet cards and budget categories", caption: "Log in one line, then see it in history and balances (sample data)", size: l }
+  - { src: work/budget-ai/02.webp, alt: "A plan card in Budget AI listing three proposed budget changes with before and after amounts, a warning about an overspent category, an expiry time, and Discard and Approve buttons", caption: "A signed plan with an expiry, waiting for a human to approve it", size: m }
+summary: A YNAB assistant and MCP server that lets Claude and Gemini log expenses from plain language or receipt photos, forecast cash flow, and plan budgets, with every write behind a signed human-in-the-loop plan.
+scene: money
+stock: receipt
+knockout: 4
+stack: [Node.js, Express, Gemini function calling, MCP SDK, YNAB REST API, PWA]
+anatomy:
+  brief: Logging spending and planning a budget should take one sentence, not ten taps.
+  system: An MCP stdio server that connects Claude Desktop/Code and Gemini function calling to the YNAB REST API.
+  interface: A mobile PWA for natural-language and receipt-OCR expense logging.
+  code: Cryptographically signed, expiring execution plans with stale-state checks before any write.
+  ship: A 24-hour undo, deterministic zero-AI paths for repeat payees, and an automated unit and AI eval suite.
+stats:
+  - { metric: Undo window, value: 24 h, source: Resume }
+  - { metric: Model clients, value: Claude Desktop/Code · Gemini, source: Resume }
+  - { metric: Write safety, value: signed · expiring plans, source: Resume }
+synthetic: true
+repo: https://github.com/zkil27/Web-Ai-Tracker
+---
+
+## The *problem*
+
+AI that can touch your money has to be predictable. A model that guesses wrong while writing to a real budget is worse than no model at all.
+
+## What I *built*
+
+Every action the assistant proposes becomes a signed plan that expires and is checked against the current budget state before it runs. Repeat payees skip the model entirely. Anything can be undone for 24 hours, and an eval suite keeps the model's behaviour honest.

@@ -1,0 +1,48 @@
+---
+/* 404: the dark world, an empty horizon line, and "Nothing here." with a link to fly home.
+   The camera drifts slowly along the line (lib/three/void.ts). */
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Nothing here: John Ezekiel Escueta" description="This page doesn't exist." world="code" footer={false}>
+  <div class="nf" data-void>
+    <canvas class="stage" aria-hidden="true"></canvas>
+    <span class="nf__line" aria-hidden="true"></span>
+    <section class="nf__in wrap">
+      <p class="label num">404</p>
+      <h1 class="h-xl" data-rise>Nothing <em class="it">here</em>.</h1>
+      <a class="go t-m" href="/" data-roll-host><span data-roll>Fly home</span> <Icon name="arrow-right" size={18} /></a>
+    </section>
+  </div>
+</Base>
+<style>
+  .nf {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-items: end;
+  }
+  /* the static horizon, under the canvas (shown when there is no WebGL) */
+  .nf__line {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 46%;
+    height: 1px;
+    background: color-mix(in srgb, var(--fg) 42%, transparent);
+  }
+  :global(html.flight-ready) .nf__line {
+    display: none;
+  }
+  .nf__in {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    padding-bottom: 12vh;
+  }
+  .nf__in .go {
+    color: var(--accent-text);
+  }
+</style>

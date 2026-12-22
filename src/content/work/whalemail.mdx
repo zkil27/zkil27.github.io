@@ -1,0 +1,45 @@
+---
+order: 2
+id: OBJ_02
+title: WhaleMail
+tracks: emails
+year: 2025
+role: Technical & design lead
+org: AWS Cloud Club – PCU Cavite
+channel: both
+disciplines: [design, code]
+world: code
+ledes:
+  design: "A campaign flow and editor designed so non-technical organizers can run member email on their own."
+  code: "CSV ingestion, rate-limited scheduled sends, and Resend webhooks tracking every open, click and bounce."
+tagline: "Member email that organizers run *themselves*."
+cover: work/whalemail/cover.webp
+gallery:
+  - { src: work/whalemail/01.webp, alt: "The WhaleMail dashboard on sample data: member and campaign totals, the daily sending quota, quick actions and recent campaigns", caption: "An overview organizers can read at a glance (sample data)", size: l }
+  - { src: work/whalemail/02.webp, alt: "The WhaleMail compose screen with merge tags in the subject and body, a rich-text toolbar, and a passing spam check", caption: "The campaign editor, with merge tags and a spam check", size: m }
+  - { src: work/whalemail/03.webp, alt: "A sent campaign's detail: recipients, sent, failed, opened and clicked counts, delivery and open rates, and each recipient's status", caption: "Every open, click and bounce, per recipient", size: m }
+summary: A campaign tool that lets non-technical club organizers import members, schedule rate-limited email campaigns, send PDF certificates, and track every open, click and bounce.
+scene: mail
+stock: airmail
+knockout: 2
+stack: [Next.js, Supabase, Resend webhooks, TipTap, Vercel Cron]
+anatomy:
+  brief: Organizers needed to run member campaigns and certificate drops without touching code.
+  system: CSV member ingestion and scheduled, rate-limited sends driven by Vercel Cron.
+  interface: A TipTap editor and campaign flow designed for non-technical organizers.
+  code: Next.js on Supabase, with Resend webhooks streaming delivery events back in.
+  ship: PDF certificate distribution with open, click and bounce tracking per recipient.
+stats:
+  - { metric: Events tracked, value: open · click · bounce, source: Resume }
+  - { metric: Sending, value: scheduled · rate-limited, source: Resume }
+  - { metric: Audience input, value: CSV member import, source: Resume }
+synthetic: true
+---
+
+## The *problem*
+
+Club events end with a pile of certificates and a spreadsheet of members. Sending them by hand is slow, error-prone, and leaves no record of who actually received anything.
+
+## What I *built*
+
+An end-to-end pipeline: upload a CSV, write the campaign in a rich editor, schedule it, and let the system pace the sends. Resend webhooks report back every open, click and bounce, so organizers can see exactly where each email ended up.

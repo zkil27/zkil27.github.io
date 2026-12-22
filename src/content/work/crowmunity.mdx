@@ -1,0 +1,44 @@
+---
+order: 4
+id: OBJ_04
+title: CrowMunity
+tracks: incidents
+year: 2026
+role: Designer & engineer
+channel: code
+disciplines: [code]
+world: code
+ledes:
+  code: "Offline-queued incident reports that converge into one case and rank by urgency."
+tagline: "Ten reports of one flood become *one* case."
+cover: work/crowmunity/cover.webp
+gallery:
+  - { src: work/crowmunity/01.webp, alt: "Two CrowMunity screens: Report a problem, with an optional photo step, and the grid of problem types to pick from", caption: "Report: photo, problem type, location, queued until there's signal", size: m }
+  - { src: work/crowmunity/02.webp, alt: "The Roost feed on sample data: 30-day barangay stats, then case cards where 12, 4 and 3 reporters each count as one case with its status", caption: "Many reporters, one case (sample data)", size: l }
+  - { src: work/crowmunity/03.webp, alt: "The CrowMunity crow mascot in eight moods: alarmed, curious, happy, sad, sleeping, thankful, waiting and worried", caption: "The crow, in eight moods, for empty, error and success states", size: m }
+summary: An offline-first civic incident platform that captures GPS and photo reports without signal, merges reports from multiple people into one case, and ranks them by urgency for triage.
+scene: incidents
+stock: signal
+knockout: 3
+stack: [Expo, React Native, TypeScript, Supabase, Vitest]
+anatomy:
+  brief: Incidents happen where the signal doesn't, and the same event gets reported many times.
+  system: Multi-reporter case convergence and urgency ranking, backed by Supabase.
+  interface: GPS and photo capture plus multi-role triage workflows.
+  code: Expo for native and web from one TypeScript codebase, tested with Vitest and documented in ADRs.
+  ship: An offline queue that holds reports until the device reconnects.
+stats:
+  - { metric: Connectivity, value: offline-queued, source: Resume }
+  - { metric: Capture, value: GPS · photo, source: Resume }
+  - { metric: Platforms, value: native · web, source: Resume }
+synthetic: true
+repo: https://github.com/zkil27/crowmmunity
+---
+
+## The *problem*
+
+A flood or a road collapse gets reported ten times by ten people, often from places with no signal. Responders need one case, not ten tickets.
+
+## What I *built*
+
+Reports queue offline and sync when the phone reconnects. Nearby reports of the same event converge into a single case, get ranked by urgency, and move through role-based triage. Architecture decisions are recorded as ADRs.

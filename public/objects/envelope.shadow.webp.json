@@ -1,0 +1,10 @@
+{
+  "prompt": "Product photograph of one classic airmail envelope lying flat: cream paper with a red and navy-blue diagonal striped airmail border, a fictional postage stamp showing a small whale illustration in the top-right corner with a round black postmark cancellation, a fictional handwritten address in blue ink, and a few soft creases. Shot from directly overhead as a flat-lay, camera perpendicular to the object. Soft diffused key light from the top-left. The object is isolated and centered with generous empty margin and is fully in frame. Background is a perfectly flat, evenly lit solid chroma-key green (#00B140) backdrop with no gradient, no texture, no floor and no cast shadow on the backdrop. The object itself contains no green. All printed text is fictional and generic: no real brands, no real logos, no watermark. Photorealistic, sharp focus, high resolution. [Figma AI gpt-image-2.5-flare; keyed with ffmpeg chromakey (sampled backdrop), despill, edge lift; whites graded to paper; shadow derived from envelope.webp: alpha silhouette, contact blur 3 + cast blur 22, plum ink 0x0E0C14]\n",
+  "createdAt": "2026-11-29T17:25:25.611Z",
+  "derivedFrom": "envelope.webp",
+  "size": [
+    832,
+    556
+  ],
+  "light": 315
+}

@@ -1,0 +1,119 @@
+---
+/* The contact block: "Let's build something." at --t-xl, the email (click copies, "Copied"
+   springs in), GitHub, LinkedIn, Résumé, availability and Cavite time. Used as the last chapter
+   of the flight and as the footer on every other page. Copy behaviour lives in chrome.ts.
+   Above the heading, the visit read back to the visitor (lib/visit.ts): projects seen, case
+   studies opened, time here. Hidden until a project has been seen, and without JavaScript. */
+import Icon from './Icon.astro';
+import { getCollection } from 'astro:content';
+import { EMAIL, LINKS } from '../lib/text';
+interface Props {
+  id?: string;
+  headingId?: string;
+}
+const { id, headingId = 'contact-h' } = Astro.props;
+const total = (await getCollection('work')).length;
+---
+<div class="ct" id={id}>
+  <p class="ct__log label" data-log data-total={total} data-sig-calm hidden title="Kept in this browser tab only">
+    <span class="ct__log-dot" aria-hidden="true"></span><span class="sr-only">This visit: </span><span class="num" data-log-t></span>
+  </p>
+  <h2 id={headingId} class="ct__h h-xl" data-rise>Let's build <em class="it">something</em>.</h2>
+  <div class="ct__mail">
+    <a class="ct__email" href={`mailto:${EMAIL}?subject=Project%20inquiry`} data-copy={EMAIL} data-cursor="copy">
+      <span class="ct__email-t">{EMAIL}</span>
+    </a>
+    <span class="ct__copied pill" data-copied aria-hidden="true">Copied</span>
+    <span class="sr-only" aria-live="polite" data-copied-live></span>
+  </div>
+  <ul class="ct__links">
+    <li><a class="ct__l" href={LINKS.github} rel="noopener" target="_blank" data-roll>GitHub</a></li>
+    <li><a class="ct__l" href={LINKS.linkedin} rel="noopener" target="_blank" data-roll>LinkedIn</a></li>
+    <li><a class="ct__l" href={LINKS.resume} download="John_Ezekiel_Escueta_Resume.pdf" data-roll>Résumé</a></li>
+  </ul>
+  <p class="ct__meta label">
+    Available for freelance, <span class="num">20–25</span> h/wk · Cavite, PH, <time data-clock>--:--</time> PHT · AU, EU and US-ET overlap
+  </p>
+  <a class="ct__top go label" href="#main" data-top>Back to the top <Icon name="arrow-up-right" size={12} /></a>
+</div>
+<style>
+  .ct {
+    display: grid;
+    justify-items: start;
+    gap: clamp(20px, 3.4vh, 40px);
+  }
+  .ct__h {
+    max-width: 12ch;
+  }
+  /* the visit, logged: a square stamp (the signature's unit) and one line of tabular figures */
+  .ct__log {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: calc(-1 * clamp(4px, 1.4vh, 16px));
+    color: var(--fg-2);
+  }
+  .ct__log[hidden] {
+    display: none;
+  }
+  .ct__log-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    background: var(--accent);
+  }
+  .ct__mail {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+  }
+  .ct__email {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .ct__email-t {
+    font-size: min(var(--t-l), 7.2vw);
+    font-weight: 560;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    overflow-wrap: anywhere;
+    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 2px no-repeat;
+    padding-bottom: 0.1em;
+    transition: background-size var(--d-2) var(--ease-out);
+  }
+  .ct__email:hover .ct__email-t {
+    background-size: 100% 0.14em;
+  }
+  .ct__copied {
+    min-height: 34px;
+    font-size: 14px;
+    opacity: 0;
+    transform: scale(0.6) translateY(6px);
+    transition:
+      opacity 120ms ease,
+      transform 520ms var(--ease-spring);
+  }
+  .ct__copied:global(.is-on) {
+    opacity: 1;
+    transform: none;
+  }
+  .ct__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+  }
+  .ct__l {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--t-m);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+  }
+  .ct__meta {
+    max-width: 60ch;
+  }
+</style>

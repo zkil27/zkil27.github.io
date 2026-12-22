@@ -1,0 +1,48 @@
+---
+order: 1
+id: OBJ_01
+title: Kyna Ops
+tracks: parcels
+year: 2026
+role: Product designer & full-stack engineer (freelance)
+org: Kyna Clothing Shop
+channel: code
+disciplines: [design, code]
+world: code
+ledes:
+  code: "Marketplace connectors, a 3-timestamp ledger and a phone-camera waybill scanner for 400–2,000 parcels a day."
+tagline: "Every parcel *accounted* for, 400–2,000 a day."
+cover: work/kyna-ops/cover.webp
+gallery:
+  - { src: work/kyna-ops/01.webp, alt: "The PIN-gated receiving station on a phone: scan a waybill with the camera, no USB scanner, margins hidden from staff", caption: "Phone-camera scanning, no USB scanners, margins hidden", size: m }
+  - { src: work/kyna-ops/02.webp, alt: "The Today and Returns screens, splitting failed deliveries from buyer returns with garment photos instead of SKUs", caption: "Failed deliveries and buyer returns, readable in three seconds", size: l }
+  - { src: work/kyna-ops/03.webp, alt: "Three screens on sample data: Today with failed deliveries and buyer returns counted as tagged, sent back and arrived; a missing parcel's timeline with a copy-dispute button for Shopee; and the returns list", caption: "Requested, sent back, arrived: when the third never comes, the dispute is one tap", size: l }
+  - { src: work/kyna-ops/04.webp, alt: "The warehouse scanner: staff pick their name and enter a 4-digit PIN, scan a waybill with the phone camera, and the owner sets costs and the 8 PM Telegram summary in Settings", caption: "PIN unlock, camera scan, and the nightly Telegram summary", size: m }
+summary: A mobile-first operations and returns-reconciliation PWA that replaced manual spreadsheet and ERP tracking for a fashion merchant shipping 400–2,000 parcels a day across Shopee PH and TikTok Shop PH.
+scene: parcels
+stock: waybill
+knockout: 1
+stack: [Next.js 15, React 19, TypeScript, Prisma, PostgreSQL, Vercel Blob, html5-qrcode, pdf-lib, Telegram Bot API, OpenTelemetry]
+anatomy:
+  brief: Returns and failed deliveries were tracked by hand across two marketplaces and six warehouse staff.
+  system: Shopee Open Platform v2 and TikTok Shop OAuth/webhook connectors, a 15-minute polling sync, and a 3-timestamp Asia/Manila ledger.
+  interface: A phone-camera waybill scanner with PIN-gated role redaction, built for warehouse floors.
+  code: Next.js 15 on Prisma and PostgreSQL, plus a Windows silent thermal-label print agent in Node.js and pdf-lib.
+  ship: PWA Web Push and Telegram daily briefs, AI reply suggestions with catalog context, and an OpenTelemetry diagnostics dashboard.
+stats:
+  - { metric: Parcels per day, value: "400–2,000", source: Resume }
+  - { metric: Marketplaces, value: Shopee PH · TikTok Shop PH, source: Resume }
+  - { metric: Warehouse staff, value: "6", source: Resume }
+  - { metric: Sync interval, value: 15 min polling, source: Resume }
+  - { metric: Ledger, value: 3 timestamps · Asia/Manila, source: Resume }
+synthetic: true
+repo: https://github.com/zkil27/systemActual
+---
+
+## The *problem*
+
+A merchant was losing money to parcels nobody could account for. Failed deliveries and buyer returns sat in the same spreadsheet, so missing courier-claimed parcels surfaced only after the dispute window had closed.
+
+## What I *built*
+
+A ledger that separates **Failed Deliveries** from **Buyer Returns** using three timestamps, fed by direct marketplace connectors. Staff scan waybills with a phone camera, labels print silently to a thermal printer, and the owner gets a daily brief on Telegram. Missing parcels get flagged while they can still be disputed.

@@ -1,0 +1,29 @@
+{
+  "repo": "https://github.com/zkil27/amihan",
+  "snippets": [
+    {
+      "file": "resources/js/pages/store/home.tsx",
+      "lang": "tsx",
+      "start": 48,
+      "end": 63,
+      "title": "GSAP hero timeline",
+      "code": "useGSAP(\n    () => {\n        if (prefersReducedMotion()) return;\n        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });\n        tl.from('[data-hero-plate]', { opacity: 0, duration: 1.4 })\n            .from('[data-hero-line]', { y: 12, opacity: 0, duration: 1, stagger: 0.12 }, 0.25)\n            .from('[data-hero-meta]', { opacity: 0, duration: 0.9 }, 0.8);\n        // The hero image drifts a few percent slower than the page.\n        gsap.to('[data-hero-plate] img, [data-hero-plate] video', {\n            yPercent: 6,\n            ease: 'none',\n            scrollTrigger: { trigger: ref.current, start: 'top top', end: 'bottom top', scrub: true },\n        });\n    },\n    { scope: ref },\n);"
+    },
+    {
+      "file": "app/Services/OrderService.php",
+      "lang": "php",
+      "start": 51,
+      "end": 63,
+      "title": "Lock stock at checkout",
+      "code": "// Include: Validate stock. Lock the variant rows so two customers can't buy the last bag.\n$variants = ProductVariant::with('product')\n    ->whereIn('id', $cart->items->pluck('product_variant_id'))\n    ->lockForUpdate()->get()->keyBy('id');\n\nforeach ($cart->items as $line) {\n    $variant = $variants[$line->product_variant_id] ?? null;\n    if (! $variant || $variant->product->status !== 'active' || $line->qty > $variant->stock_qty) {\n        $name = $variant ? \"{$variant->product->name} ({$variant->name})\" : 'An item';\n        $left = $variant?->stock_qty ?? 0;\n        throw ValidationException::withMessages(['cart' => \"{$name} has only {$left} left. Please adjust your cart.\"]);\n    }\n}"
+    },
+    {
+      "file": "app/Services/OrderService.php",
+      "lang": "php",
+      "start": 167,
+      "end": 179,
+      "title": "Courier delivery steps",
+      "code": "/** Courier picked the parcel up. */\npublic function markInTransit(Shipment $shipment, User $by): void\n{\n    $shipment->update(['status' => 'in_transit', 'shipped_at' => now()]);\n    $this->transition($shipment->order, 'shipped', $by, \"On the way. Tracking {$shipment->tracking_no}\");\n}\n\n/** Courier confirms delivery. */\npublic function markDelivered(Shipment $shipment, User $by): void\n{\n    $shipment->update(['status' => 'delivered', 'delivered_at' => now()]);\n    $this->transition($shipment->order, 'delivered', $by, 'Delivered');\n}"
+    }
+  ]
+}

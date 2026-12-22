@@ -1,0 +1,29 @@
+{
+  "repo": "https://github.com/zkil27/SIA-Book-and-Hook",
+  "snippets": [
+    {
+      "file": "src/services/stock.php",
+      "lang": "php",
+      "start": 106,
+      "end": 122,
+      "title": "Stock moves only by new rows",
+      "code": "return tx(static function (PDO $pdo) use ($actorId, $variantId, $quantity, $reason, $note): array {\n    $chk = $pdo->prepare('SELECT id FROM product_variants WHERE id = ? LIMIT 1');\n    $chk->execute([$variantId]);\n    if (!$chk->fetchColumn()) {\n        throw new UserError('Variant not found.');\n    }\n\n    $before = variant_stock($pdo, $variantId);\n    if ($before + $quantity < 0) {\n        throw new UserError(\"Only {$before} on hand. You can't take out \" . (-$quantity) . '.');\n    }\n    $id = new_id();\n    $fullReason = $note !== '' ? \"{$reason} — {$note}\" : $reason;\n    $ins = $pdo->prepare('INSERT INTO stock_movements (id, variant_id, quantity, reason, actor_id, created_at) VALUES (?, ?, ?, ?, ?, NOW(3))');\n    $ins->execute([$id, $variantId, $quantity, $fullReason, $actorId]);\n    return ['movementId' => $id, 'before' => $before, 'after' => $before + $quantity];\n});"
+    },
+    {
+      "file": "src/services/stock.php",
+      "lang": "php",
+      "start": 125,
+      "end": 144,
+      "title": "Undo is a compensating entry",
+      "code": "function counter_movement(string $actorId, string $movementId, string $label = 'Undo'): array\n{\n    return tx(static function (PDO $pdo) use ($actorId, $movementId, $label): array {\n        $stmt = $pdo->prepare('SELECT id, variant_id, quantity FROM stock_movements WHERE id = ? LIMIT 1');\n        $stmt->execute([$movementId]);\n        $m = $stmt->fetch();\n        if (!$m) {\n            throw new UserError('Movement not found.');\n        }\n        $qty = (int) $m['quantity'];\n        $before = variant_stock($pdo, $m['variant_id']);\n        if ($before - $qty < 0) {\n            throw new UserError('Not enough stock on hand to reverse that movement.');\n        }\n        $cid = new_id();\n        $ins = $pdo->prepare('INSERT INTO stock_movements (id, variant_id, quantity, reason, actor_id, created_at) VALUES (?, ?, ?, ?, ?, NOW(3))');\n        $ins->execute([$cid, $m['variant_id'], -$qty, \"{$label} of \" . movement_ref($m['id']), $actorId]);\n        return ['movementId' => $cid];\n    });\n}"
+    },
+    {
+      "file": "src/services/stock.php",
+      "lang": "sql",
+      "start": 49,
+      "end": 70,
+      "title": "FIFO: oldest stock still on hand",
+      "code": "$sql = \"\n    WITH bal AS (\n        SELECT variant_id, SUM(quantity) AS stock\n        FROM stock_movements\n        WHERE 1=1 {$scope}\n        GROUP BY variant_id\n    ),\n    inflow AS (\n        SELECT variant_id, created_at, quantity,\n            SUM(quantity) OVER (\n                PARTITION BY variant_id ORDER BY created_at DESC, id DESC\n            ) AS cum\n        FROM stock_movements\n        WHERE quantity > 0 {$scope}\n          AND variant_id IN (SELECT variant_id FROM bal WHERE stock > 0)\n    )\n    SELECT i.variant_id, MIN(i.created_at) AS oldest\n    FROM inflow i\n    JOIN bal b ON b.variant_id = i.variant_id\n    WHERE b.stock > 0 AND (i.cum - i.quantity) < b.stock\n    GROUP BY i.variant_id\n\";"
+    }
+  ]
+}

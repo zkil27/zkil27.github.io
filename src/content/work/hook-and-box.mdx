@@ -1,0 +1,36 @@
+---
+order: 7
+title: Hook & Box
+year: 2026
+role: Product designer & full-stack engineer
+org: Academic capstone (SIA)
+disciplines: [design, code]
+world: design
+tagline: "A fishmonger that runs on an *auditable* stock ledger."
+cover: work/hook-and-box/cover.webp
+gallery:
+  - { src: work/hook-and-box/01.webp, alt: "Hook & Box product page for bangus, with a weight gauge and a variant picker that shows live stock and price per cut", caption: "Live stock and price per variant", size: l }
+  - { src: work/hook-and-box/02.webp, alt: "A plate explaining the append-only stock ledger beside the storefront's 'Why a ledger?' page on a phone", caption: "The append-only ledger, explained to customers too", size: m }
+summary: A seafood storefront and staff console for a fictional wet-market fishmonger in Dasmariñas, where every gram in or out is an append-only ledger row with a reason, and corrections are compensating entries, never edits.
+stack: [PHP 8, PDO, MySQL/MariaDB, Server-rendered views]
+anatomy:
+  brief: Messenger orders, a whiteboard stock count and a paper notebook led to overselling and stock nobody could explain.
+  system: Stock is never a stored count. It is always the sum of StockMovement rows, each with a reason, an actor and a timestamp.
+  interface: A storefront with live stock per cut and weight, plus a staff console with a desktop power layout and a thumb-friendly phone mode for the morning rush.
+  code: Transactional stock adjustments, undo as a compensating row, and a FIFO window query that flags stock 7+ days old as "To Sale".
+  ship: Graded on a live deployed URL, with an order status flow, delivery dispatch trips and printable bag labels for staff.
+stats:
+  - { metric: Stock changes, value: append-only rows, source: Repo }
+  - { metric: Corrections, value: compensating entries, source: Repo }
+  - { metric: Aging flag, value: "FIFO · 7+ days", source: Repo }
+repo: https://github.com/zkil27/SIA-Book-and-Hook
+note: Academic capstone. The business is fictional and all data is seeded.
+---
+
+## The *problem*
+
+A small fresh-seafood seller takes orders over Messenger, counts stock on a whiteboard and writes orders in a notebook. Catch arrives at dawn and prices move with the market, so by mid-morning nobody knows what is really on hand, and things get oversold.
+
+## What I *built*
+
+One source of truth for both sides of the counter. Customers see real stock and price per cut and weight. Staff never edit a number: every change writes a ledger row with a reason, and a mistake is fixed with a compensating row, so the history always explains the count. Old lots surface on their own, oldest first, before they spoil.

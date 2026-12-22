@@ -1,0 +1,13 @@
+{
+  "prompt": "Product photograph of one manila cardstock tag lying flat, the kind used for luggage or evidence, with a reinforced punched eyelet hole at the top and a loose loop of orange string. A printed orange header band reads 'INCIDENT', below it fill-in lines with fictional handwritten details in black marker, one ticked checkbox, and a small printed case number. Shot from directly overhead as a flat-lay, camera perpendicular to the object. Soft diffused key light from the top-left. The object is isolated and centered with generous empty margin and is fully in frame. Background is a perfectly flat, evenly lit solid chroma-key green (#00B140) backdrop with no gradient, no texture, no floor and no cast shadow on the backdrop. The object itself contains no green. All printed text is fictional and generic: no real brands, no real logos, no watermark. Photorealistic, sharp focus, high resolution. [Figma AI gpt-image-2.5-flare; keyed with ffmpeg chromakey (sampled backdrop), despill, edge lift; whites graded to paper]\n",
+  "createdAt": "2026-11-29T16:24:59.457Z",
+  "project": "crowmunity",
+  "realCm": 16,
+  "pxPerCm": 32,
+  "pad": 64,
+  "size": [
+    360,
+    640
+  ],
+  "light": 315
+}

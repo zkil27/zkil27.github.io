@@ -1,0 +1,222 @@
+---
+/* Fixed header, coloured by the current world. Left: the wordmark with a lavender dot.
+   Right: Design · Code · About and the lavender "Start a project" pill. On flight pages
+   Design and Code fly the camera (lib/three/index.ts) instead of navigating, and a progress
+   hairline sits under the header: a light segment and a dark segment sized to the worlds, with a
+   dot at the camera's position. Links roll from grotesk into serif italic (textRoll.ts). */
+interface Props {
+  flight?: boolean;
+}
+const { flight = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (href: string) => (path === href || path.startsWith(`${href}/`) ? 'page' : undefined);
+---
+<header class:list={['hd', { 'hd--flight': flight }]} data-header>
+  <a class="hd__mark" href="/" data-fly="home" aria-label="Escueta, home"><span>Escueta</span><span class="hd__dot" aria-hidden="true"></span></a>
+  <nav class="hd__nav" aria-label="Main">
+    <a class="hd__a" href="/design" data-fly="design" data-world-link="design" aria-current={current('/design')} data-roll>Design</a>
+    <span class="hd__sep" aria-hidden="true">·</span>
+    <a class="hd__a" href="/code" data-fly="code" data-world-link="code" aria-current={current('/code')} data-roll>Code</a>
+    <span class="hd__sep" aria-hidden="true">·</span>
+    <a class="hd__a" href="/about" aria-current={current('/about')} data-roll>About</a>
+    <a class="hd__cta pill" href="#contact" data-fly="contact" data-contact-link><span class="hd__cta-l">Start a project</span><span class="hd__cta-s">Contact</span></a>
+  </nav>
+  {
+    flight && (
+      <div class="hd__prog" data-progress aria-hidden="true">
+        <span class="hd__seg hd__seg--d" data-seg="design" />
+        <span class="hd__seg hd__seg--c" data-seg="code" />
+        <span class="hd__pos" data-pos />
+      </div>
+    )
+  }
+</header>
+<style>
+  /* laid out inside the TV glass (components/Crt.astro), so the gutter is measured from the
+     opening, not from under the bezel, and the pill clears the rounded corner */
+  .hd {
+    position: fixed;
+    inset: var(--bezel) var(--bezel) auto var(--bezel);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    height: var(--header-h);
+    padding-inline: var(--gutter);
+    color: var(--fg);
+    view-transition-name: site-header;
+    transition:
+      transform var(--d-3) var(--ease-out),
+      background-color var(--d-2) ease;
+  }
+  .hd.is-hidden {
+    transform: translateY(calc(-100% - var(--bezel) - 8px));
+  }
+  .hd.is-scrolled:not(.hd--flight) {
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+  }
+  .hd__mark {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    min-height: 44px;
+    align-items: center;
+    font-size: 21px;
+    font-weight: 620;
+    letter-spacing: -0.05em;
+  }
+  /* the dot is the set's power light: lavender when on; in standby (html.is-standby, Crt.astro)
+     it sinks to ink-violet, and on wake it comes back with a small spring */
+  .hd__dot {
+    width: 7px;
+    height: 7px;
+    margin-top: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    transition:
+      background-color 450ms var(--ease-out),
+      transform 520ms var(--ease-spring);
+  }
+  :global(html.is-standby) .hd__dot {
+    background: color-mix(in srgb, var(--accent) 28%, #2a2140);
+    transform: scale(0.86);
+    transition:
+      background-color 1600ms ease,
+      transform 1600ms ease;
+  }
+  .hd__nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 520;
+    letter-spacing: -0.01em;
+  }
+  .hd__a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* the active world: a lavender underline (a fill, never lavender text on light) */
+  .hd__a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 9px;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform var(--d-2) var(--ease-out);
+  }
+  .hd__a[aria-current='page']::after,
+  .hd__a.is-world::after {
+    transform: none;
+  }
+  .hd__sep {
+    color: var(--fg-2);
+  }
+  .hd__cta {
+    margin-left: 16px;
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .hd__cta-s {
+    display: none;
+  }
+  .hd__prog {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 0;
+    height: 15px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .hd__seg {
+    height: 1px;
+    flex: var(--f, 1) 0 0;
+  }
+  .hd__seg--d {
+    background: color-mix(in srgb, var(--fg) 30%, transparent);
+  }
+  .hd__seg--c {
+    background: var(--fg);
+  }
+  .hd__pos {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translateX(var(--x, 0px));
+  }
+  /* project stops on the hairline (lib/three/index.ts): an open square until the camera has held
+     on it, then stamped solid (lib/visit.ts). Square like the signature's unit; only the
+     camera's dot is round. */
+  .hd__prog :global(.hd__tick) {
+    position: absolute;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 60%, transparent);
+    transform: scale(0.85);
+    transition:
+      transform 520ms var(--ease-spring),
+      background-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .hd__prog :global(.hd__tick.is-seen) {
+    background: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--fg);
+    transform: none;
+  }
+  :global(html.no-flight) .hd__prog {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .hd {
+      gap: 8px;
+    }
+    .hd__mark {
+      font-size: 19px;
+    }
+    .hd__nav {
+      gap: 6px;
+      font-size: 14px;
+    }
+    .hd__sep {
+      display: none;
+    }
+    .hd__a {
+      padding-inline: 4px;
+    }
+    .hd__cta {
+      margin-left: 4px;
+      padding: 0 12px;
+      min-height: 44px;
+    }
+    .hd__cta-l {
+      display: none;
+    }
+    .hd__cta-s {
+      display: inline;
+    }
+  }
+  @media (max-width: 360px) {
+    .hd__a[href='/about'],
+    .hd__a[href='/about'] + .hd__sep {
+      display: none;
+    }
+  }
+</style>

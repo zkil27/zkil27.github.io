@@ -1,0 +1,29 @@
+{
+  "repo": "https://github.com/zkil27/systemActual",
+  "snippets": [
+    {
+      "file": "src/lib/returns/rules.ts",
+      "lang": "ts",
+      "start": 79,
+      "end": 88,
+      "title": "Missing: back per courier, never scanned",
+      "code": "/** The courier says it was delivered back, but nobody scanned it in (since `missingSinceAt` if set). */\nexport function isMissingDiscrepancy(p: ParcelRuleInput, missingSinceAt?: Date | null): boolean {\n  if (!isExpectedAtDoor(p) || !p.courierReturnedToSellerAt || p.physicallyReceivedAt || p.resolvedAt) {\n    return false;\n  }\n  if (missingSinceAt && p.courierReturnedToSellerAt.getTime() < missingSinceAt.getTime()) {\n    return false;\n  }\n  return true;\n}"
+    },
+    {
+      "file": "src/lib/returns/keys.ts",
+      "lang": "ts",
+      "start": 3,
+      "end": 13,
+      "title": "Failed delivery or buyer return",
+      "code": "/**\n * Failed deliveries (including Shopee Return on the Spot) are one physical\n * parcel per order coming back on the original waybill, so they key on the\n * order. That also merges a Return-on-the-Spot request with the same order's\n * cancelled-after-pickup record. Buyer returns key on the return id.\n * Keep in sync with the backfill in migration 20261121030000.\n */\nexport function returnDedupeKey(category: ReturnCategory, returnSn: string | null | undefined, orderSn: string): string {\n  if (category === ReturnCategory.FAILED_DELIVERY) return `F:${orderSn}`;\n  return returnSn ? `R:${returnSn}` : `R:order:${orderSn}`;\n}"
+    },
+    {
+      "file": "print-agent/agent.mjs",
+      "lang": "js",
+      "start": 188,
+      "end": 202,
+      "title": "Never print into a dead printer",
+      "code": "for (let i = 0; i < jobs.length; i++) {\n  const job = jobs[i];\n  // Check the printer (cached 20s) before each label: never mark PRINTED what can't come out.\n  const status = await readPrinterStatus(printerName);\n  if (printerTrouble(status)) {\n    if (lastTrouble !== status) log(`Printer says \"${status}\". Holding ${jobs.length - i} job(s) until it's fixed.`);\n    lastTrouble = status;\n    await api(\"/api/agent/release\", { method: \"POST\" }).catch(() => {});\n    pausedMidChunk = true;\n    break;\n  }\n  if (lastTrouble) {\n    log(\"Printer is back. Printing again.\");\n    lastTrouble = null;\n  }"
+    }
+  ]
+}

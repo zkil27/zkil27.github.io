@@ -1,0 +1,29 @@
+{
+  "repo": null,
+  "snippets": [
+    {
+      "file": "src/app/api/webhooks/resend/route.ts",
+      "lang": "ts",
+      "start": 6,
+      "end": 23,
+      "title": "Resend webhook handler",
+      "code": "export async function POST(request: Request) {\n  try {\n    const body = await request.json();\n    const { type, data } = body;\n\n    // Extract the Resend email ID\n    const emailId = data?.email_id;\n    if (!emailId) {\n      return NextResponse.json({ received: true });\n    }\n\n    switch (type) {\n      case 'email.delivered':\n        await supabaseAdmin\n          .from('send_logs')\n          .update({ status: 'delivered' })\n          .eq('resend_id', emailId);\n        break;"
+    },
+    {
+      "file": "src/components/editor/MergeTagExtension.tsx",
+      "lang": "tsx",
+      "start": 37,
+      "end": 53,
+      "title": "TipTap merge tag node",
+      "code": "export const MergeTagExtension = Node.create({\n  name: 'mergeTag',\n\n  group: 'inline',\n  inline: true,\n  atom: true, // Prevents text cursor from entering the node\n\n  addAttributes() {\n    return {\n      id: {\n        default: null,\n      },\n      label: {\n        default: null,\n      },\n    };\n  },"
+    },
+    {
+      "file": "src/lib/scheduled-campaign-processor.ts",
+      "lang": "ts",
+      "start": 13,
+      "end": 33,
+      "title": "Due scheduled campaigns query",
+      "code": "const now = new Date();\nconst staleThreshold = new Date(now.getTime() - 60 * 60 * 1000);\n\nconst { error: staleError } = await supabaseAdmin\n  .from('campaigns')\n  .update({ status: 'failed' })\n  .eq('status', 'scheduled')\n  .is('certificate_mappings', null)\n  .lt('scheduled_at', staleThreshold.toISOString());\n\nif (staleError) {\n  throw new Error(`Failed to mark stale campaigns: ${staleError.message}`);\n}\n\nconst { data: campaigns, error } = await supabaseAdmin\n  .from('campaigns')\n  .select('*')\n  .in('status', ['scheduled', 'sending'])\n  .lte('scheduled_at', now.toISOString())\n  .gte('scheduled_at', staleThreshold.toISOString())\n  .is('certificate_mappings', null);"
+    }
+  ]
+}

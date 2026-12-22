@@ -1,0 +1,34 @@
+---
+order: 8
+title: ParkSense
+year: 2026
+role: App interface designer, in a team of three
+org: Philippine Christian University · IoT final project
+disciplines: [design]
+world: design
+tagline: "A parking lot you can *read* from a phone."
+cover: work/parksense/cover.webp
+gallery:
+  - { src: work/parksense/01.webp, alt: "ParkSense splash screen beside the Manual Control and Dev Control screens: flicker lights, entry and exit servos, and virtual parking slots", caption: "Manual and dev control: test the lights and gates, fake a slot", size: l }
+summary: The companion app for an IoT parking prototype. It reads ultrasonic sensors over Bluetooth, shows each slot as occupied, vacant or overtime with a running timer and bill, and gives the operator revenue, peak hours, a system log and manual control of the gates.
+stack: [Figma, Bluetooth, Ultrasonic sensors, LDR, Servo gates]
+anatomy:
+  brief: A school IoT build needed a screen that makes a handful of sensors and servos legible to whoever runs the lot.
+  system: Each slot is an ultrasonic distance reading; under a threshold it is occupied, past its paid time it turns overtime. Gates are servos, lights follow an LDR.
+  interface: A terminal-dark grid of slot rings coloured by state, a tap-in sheet with the running time, the bill at ₱25 an hour and the raw sensor value, and a Statistics tab with revenue, sessions, peak hours and a live system log.
+  code: Designed around the board's Bluetooth link, with its status (strong, weak, none, disconnected) pinned to the top of every screen.
+  ship: Manual and dev controls let the team test lights and both servos, add virtual slots, and demo the lot without a car.
+stats:
+  - { metric: Slot states, value: occupied · vacant · overtime, source: Figma file }
+  - { metric: Billing, value: "₱25 / hour", source: Figma file }
+  - { metric: Team, value: Escueta · Tamayo · Catacutan, source: Figma file }
+note: Team project for an IoT course. Revenue and session figures in the screens are sample data.
+---
+
+## The *problem*
+
+An IoT parking demo is a box of sensors, two servo gates and a Bluetooth module. Without an interface, nobody watching the demo can tell which slot is taken, how long a car has been there, or whether the board is even connected.
+
+## What I *designed*
+
+A dark, terminal-flavoured app that puts the hardware's state first. Every slot is a ring that fills with time and changes colour when a car overstays. Tap one and you see when it arrived, what it owes and the raw sensor reading behind that. The Bluetooth status never leaves the top of the screen, because on a demo day that is the first thing that breaks.

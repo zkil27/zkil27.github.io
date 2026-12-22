@@ -1,0 +1,13 @@
+{
+  "prompt": "Product photograph of one long white thermal paper till receipt lying flat with a gentle natural curl at both ends, serrated torn edges top and bottom, printed in faded grey-black thermal print: a fictional shop name 'CORNER MART', an itemised list of groceries with prices in PHP, a subtotal and a bold total line, and a generic barcode near the bottom. Shot from directly overhead as a flat-lay, camera perpendicular to the object. Soft diffused key light from the top-left. The object is isolated and centered with generous empty margin and is fully in frame. Background is a perfectly flat, evenly lit solid chroma-key green (#00B140) backdrop with no gradient, no texture, no floor and no cast shadow on the backdrop. The object itself contains no green. All printed text is fictional and generic: no real brands, no real logos, no watermark. Photorealistic, sharp focus, high resolution. [Figma AI gpt-image-2.5-flare; keyed with ffmpeg chromakey (sampled backdrop), despill, edge lift; whites graded to paper]\n",
+  "createdAt": "2026-11-29T16:24:54.948Z",
+  "project": "budget-ai",
+  "realCm": 24,
+  "pxPerCm": 32,
+  "pad": 64,
+  "size": [
+    350,
+    896
+  ],
+  "light": 315
+}

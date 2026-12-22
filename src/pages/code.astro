@@ -1,0 +1,17 @@
+---
+/* /code: the shareable Code-only entry. Starts already dark: a short "Code" title intro, the
+   Code column (each UI panel beside a real repo snippet), then contact. */
+import Base from '../layouts/Base.astro';
+import Flight from '../components/Flight.astro';
+import { getProjects } from '../data/projects';
+const projects = await getProjects();
+---
+<Base
+  title="Code: John Ezekiel Escueta"
+  description="Engineering by John Ezekiel Escueta: full-stack builds, marketplace integrations and AI automation."
+  world="code"
+  flight
+  footer={false}
+>
+  <Flight mode="code" projects={projects} />
+</Base>

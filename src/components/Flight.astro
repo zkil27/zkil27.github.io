@@ -1,0 +1,469 @@
+---
+/* A flight page: the fixed canvas, the tall #flight-track spacer whose height is the sum of the
+   chapter lengths, and #flight-ui: one HTML block per stop (real text and links) whose opacity
+   and lift follow the camera (lib/three/index.ts). Everything is DOM in reading order; the
+   canvas is aria-hidden. Without WebGL or with reduced motion (html.no-flight) the same blocks
+   stack as a normal page with static screenshots, light sections then dark. */
+import font600 from '@fontsource/inter-tight/files/inter-tight-latin-600-normal.woff?url';
+import Shot from './Shot.astro';
+import Contact from './Contact.astro';
+import Icon from './Icon.astro';
+import { buildFlight, worldStops, stopId, type Mode, type FlightProject } from '../data/flight';
+import type { ProjectView } from '../data/projects';
+interface Props {
+  mode: Mode;
+  projects: ProjectView[];
+}
+const { mode, projects } = Astro.props;
+const fp: FlightProject[] = projects.map((p) => ({
+  slug: p.slug,
+  href: p.href,
+  title: p.title,
+  year: p.year,
+  role: p.role,
+  world: p.world,
+  both: p.both,
+  stack: p.stack,
+  cover: p.cover,
+  full: p.full,
+  second: p.second,
+  snippet: p.snippets[0] ? { file: p.snippets[0].file, title: p.snippets[0].title, lines: p.snippets[0].lines } : undefined,
+}));
+const cfg = buildFlight(fp, mode, font600);
+const json = JSON.stringify(cfg).replace(/</g, '\\u003c');
+const bySlug = new Map(projects.map((p) => [p.slug, p]));
+const cards = cfg.stops
+  .filter((s) => s.kind === 'panel')
+  .map((s, n) => {
+    const panel = cfg.panels[s.panel!];
+    const p = bySlug.get(panel.slug)!;
+    const twin = panel.twin;
+    const other = p.world === 'design' ? 'code' : 'design';
+    const twinStop = p.both ? stopId(p.slug, !twin) : undefined;
+    const hasTwinHere = twinStop && cfg.stops.some((x) => x.id === twinStop);
+    const designIdx = cfg.stops.filter((x) => x.kind === 'panel' && x.world === 'design').indexOf(s);
+    return {
+      s,
+      p,
+      twin,
+      i: s.panel!,
+      world: s.world,
+      side: s.world === 'design' && designIdx % 2 === 1 ? 'right' : 'left',
+      also: hasTwinHere ? { id: twinStop!, label: twin ? `Primary in ${p.world === 'code' ? 'Code' : 'Design'}` : `Also in ${other === 'code' ? 'Code' : 'Design'}` } : undefined,
+      n,
+    };
+  });
+const caption = {
+  design: 'Interfaces, design systems and UX audits.',
+  code: 'Full-stack builds, integrations and AI automation.',
+};
+const listFor = mode === 'home' ? [] : worldStops(fp, mode).map(({ p, twin }) => ({ p: bySlug.get(p.slug)!, twin }));
+const title = cfg.stops.find((s) => s.kind === 'title');
+const codeTitle = cfg.stops.find((s) => s.id === 'code');
+const overview = cfg.stops.find((s) => s.kind === 'overview');
+const contact = cfg.stops.find((s) => s.kind === 'contact')!;
+const metaOf = (p: ProjectView) => [p.role, String(p.year), p.org].filter(Boolean).join(' · ');
+---
+<div class="flight" data-flight={mode}>
+  <canvas class="stage" aria-hidden="true"></canvas>
+  <div class="flight-track" style={`--total: ${cfg.total}`} aria-hidden="true"></div>
+  <div id="flight-ui" class="flight-ui" tabindex="-1">
+    {
+      mode === 'home' ? (
+        <section class="fl-block fl-intro" data-at="0" data-span="70" data-hold="start" data-first data-static-world="design" aria-labelledby="fl-name">
+          <p class="fl-line t-m" data-writeon data-sig-calm>
+            {'Design engineer in Cavite, PH. I design interfaces and build the systems behind them.'.split(' ').map((w) => (
+              <>
+                <span class="wo">{w}</span>{' '}
+              </>
+            ))}
+          </p>
+          <h1 id="fl-name" class="fl-name">
+            <span class="sr-only">John Ezekiel Escueta, design engineer</span>
+            <span aria-hidden="true">ESCUETA</span>
+          </h1>
+          <p class="fl-hint label" aria-hidden="true" data-sig-calm>
+            Scroll, or use ← → to move between stops
+          </p>
+        </section>
+      ) : mode === 'design' ? (
+        <section class="fl-block fl-intro fl-intro--design" data-at="0" data-span="60" data-hold="start" data-first data-static-world="design" aria-labelledby="fl-design-h">
+          <h1 id="fl-design-h" class="fl-twin fl-title">Design</h1>
+          <p class="fl-line t-m" data-sig-calm>
+            <span class="sr-only">Design. </span>
+            {caption.design}
+          </p>
+          <nav class="fl-list" aria-label="Design projects" data-sig-calm>
+            <h2 class="label">Design projects</h2>
+            <ul>
+              {listFor.map(({ p, twin }) => (
+                <li>
+                  <a href={p.href} data-roll-host>
+                    <span data-roll>{p.title}</span>
+                    <span class="label num">{twin ? 'also code' : p.year}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <p class="fl-hint label" aria-hidden="true" data-sig-calm>
+            Scroll, or use ← → to move between stops
+          </p>
+        </section>
+      ) : (
+        <section class="fl-block fl-intro fl-intro--code" data-at="0" data-span="60" data-hold="start" data-first data-static-world="code" aria-labelledby="fl-code-h">
+          <h1 id="fl-code-h" class="fl-twin fl-title">Code</h1>
+          <p class="fl-line t-m" data-sig-calm>
+            <span class="sr-only">Code. </span>
+            {caption.code} The systems behind the interfaces, from marketplace connectors to AI that writes to a real budget.
+          </p>
+          <nav class="fl-list" aria-label="Code projects" data-sig-calm>
+            <h2 class="label">Code projects</h2>
+            <ul>
+              {listFor.map(({ p, twin }) => (
+                <li>
+                  <a href={p.href} data-roll-host>
+                    <span data-roll>{p.title}</span>
+                    <span class="label num">{twin ? 'also design' : p.year}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <p class="fl-hint label" aria-hidden="true" data-sig-calm>
+            Scroll, or use ← → to move between stops
+          </p>
+        </section>
+      )
+    }
+    {
+      title && title.id === 'design' && (
+        <section class="fl-block fl-world" data-at={title.at} data-span="40" data-static-world="design" aria-labelledby="fl-design-h">
+          <h2 id="fl-design-h" class="fl-twin fl-title">Design</h2>
+          <p class="fl-cap label" data-sig-calm>{caption.design}</p>
+        </section>
+      )
+    }
+    {
+      cards
+        .filter((c) => c.world === 'design')
+        .map((c) => (
+          <article class="fl-block fl-card" data-at={c.s.at} data-span="40" data-side={c.side} data-stop={c.s.id} data-static-world="design" aria-labelledby={`h-${c.s.id}`}>
+            <div class="fl-static fl-media">
+              <Shot img={c.twin ? (c.p.entry.data.gallery[0] ? undefined : c.p.coverImg) : c.p.coverImg} src={c.twin ? c.p.entry.data.gallery[0]?.src : undefined} alt={c.twin ? (c.p.secondAlt ?? c.p.alt) : c.p.alt} title={c.p.title} sub={metaOf(c.p)} />
+            </div>
+            <p class="label">{c.twin ? 'Design · second view' : `Design · ${c.p.year}`}</p>
+            <h3 id={`h-${c.s.id}`} class="fl-card__t">
+              {c.p.title}
+            </h3>
+            <p class="fl-card__tag" set:html={c.p.taglineHtml} data-sig-calm />
+            <p class="label" data-sig-calm>{metaOf(c.p)}</p>
+            <div class="fl-card__go" data-sig-calm>
+              <a class="go" href={c.p.href} data-open={c.i} data-cursor="open">
+                Open case <Icon name="arrow-right" size={14} />
+              </a>
+              {c.also && (
+                <a class="fl-also label" href={`#${c.also.id}`} data-fly-stop={c.also.id}>
+                  {c.also.label}
+                </a>
+              )}
+            </div>
+          </article>
+        ))
+    }
+    {
+      mode === 'home' && (
+        <section class="fl-block fl-cross" data-at={cfg.divide} data-span="30" aria-hidden="true">
+          <p class="label">The surface</p>
+        </section>
+      )
+    }
+    {
+      codeTitle && mode === 'home' && (
+        <section class="fl-block fl-world" data-at={codeTitle.at} data-span="40" data-static-world="code" aria-labelledby="fl-code-h2">
+          <h2 id="fl-code-h2" class="fl-twin fl-title">Code</h2>
+          <p class="fl-cap label" data-sig-calm>{caption.code}</p>
+        </section>
+      )
+    }
+    {
+      cards
+        .filter((c) => c.world === 'code')
+        .map((c) => {
+          const sn = c.p.snippets[0];
+          return (
+            <article class="fl-block fl-card" data-at={c.s.at} data-span="40" data-side="left" data-stop={c.s.id} data-static-world="code" aria-labelledby={`h-${c.s.id}`}>
+              <div class="fl-static fl-media">
+                <Shot img={c.twin ? undefined : c.p.coverImg} src={c.twin ? c.p.entry.data.gallery[0]?.src : undefined} alt={c.twin ? (c.p.secondAlt ?? c.p.alt) : c.p.alt} title={c.p.title} sub={metaOf(c.p)} />
+                {sn && (
+                  <figure class="fl-code">
+                    <figcaption class="label">{sn.file}</figcaption>
+                    <Fragment set:html={sn.html} />
+                  </figure>
+                )}
+              </div>
+              <p class="label">{c.twin ? 'Code · the build behind it' : `Code · ${c.p.year}`}</p>
+              <h3 id={`h-${c.s.id}`} class="fl-card__t">
+                {c.p.title}
+              </h3>
+              <p class="fl-card__tag" set:html={c.p.taglineHtml} data-sig-calm />
+              <p class="label" data-sig-calm>{sn ? `${sn.title}, from ${sn.file}` : metaOf(c.p)}</p>
+              <div class="fl-card__go" data-sig-calm>
+                <a class="go" href={c.p.href} data-open={c.i} data-cursor="open">
+                  Open case <Icon name="arrow-right" size={14} />
+                </a>
+                {c.also && (
+                  <a class="fl-also label" href={`#${c.also.id}`} data-fly-stop={c.also.id}>
+                    {c.also.label}
+                  </a>
+                )}
+              </div>
+            </article>
+          );
+        })
+    }
+    {
+      overview && (
+        <section class="fl-block fl-over" data-at={overview.at} data-span="34" data-static-world="code" aria-label="Overview">
+          <p class="t-m" data-sig-calm>
+            Design above the line, code below it. <em class="it">One</em> practice.
+          </p>
+        </section>
+      )
+    }
+    <section class="fl-block fl-contact" data-at={contact.at} data-span="70" data-hold="end" data-static-world={contact.world} aria-labelledby="contact-h">
+      <Contact id="contact" />
+    </section>
+  </div>
+  <script type="application/json" id="flight-data" set:html={json} />
+</div>
+<style>
+  .fl-intro {
+    inset: 0;
+  }
+  .fl-line {
+    position: absolute;
+    left: var(--gutter);
+    top: calc(var(--header-h) + 7vh);
+    max-width: 24ch;
+    font-weight: 480;
+  }
+  .wo {
+    color: color-mix(in srgb, var(--fg) calc(var(--k, 0) * 100%), var(--fg-2));
+  }
+  :global(html.no-flight) .wo {
+    --k: 1;
+  }
+  .fl-hint {
+    position: absolute;
+    left: var(--gutter);
+    bottom: 28px;
+  }
+  .fl-list {
+    position: absolute;
+    right: calc(var(--gutter) + 40px);
+    top: calc(var(--header-h) + 7vh);
+    display: grid;
+    gap: 6px;
+    min-width: 240px;
+  }
+  .fl-list a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    min-height: 44px;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--t-m);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+  }
+  .fl-intro--design .fl-line,
+  .fl-intro--code .fl-line {
+    max-width: 30ch;
+  }
+  /* the 3D titles' DOM twins: read by screen readers; shown only on the static page */
+  :global(html:not(.no-flight)) .fl-twin {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .fl-title {
+    font-size: var(--t-xl);
+  }
+  .fl-world {
+    left: var(--gutter);
+    bottom: 12vh;
+  }
+  .fl-cap {
+    font-size: var(--t-m);
+    color: var(--fg);
+    max-width: 24ch;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .fl-card {
+    left: var(--gutter);
+    top: 50%;
+    translate: 0 -50%;
+    width: min(27vw, 400px);
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+  .fl-card[data-side='right'] {
+    left: auto;
+    right: calc(var(--gutter) + 40px);
+  }
+  .fl-card__t {
+    font-size: var(--t-l);
+  }
+  .fl-card__tag {
+    font-size: var(--t-m);
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+  }
+  .fl-card__go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+  }
+  .fl-also {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--accent);
+  }
+  .fl-cross {
+    left: 50%;
+    top: 30%;
+    translate: -50% 0;
+  }
+  .fl-over {
+    left: var(--gutter);
+    bottom: 9vh;
+    max-width: 22ch;
+  }
+  .fl-contact {
+    left: var(--gutter);
+    right: var(--gutter);
+    top: 50%;
+    translate: 0 -46%;
+  }
+  .fl-code {
+    margin-top: 12px;
+    display: grid;
+    gap: 8px;
+  }
+  .fl-code :global(pre) {
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-family: var(--f-code);
+    font-size: 13px;
+    line-height: 1.6;
+    border-radius: 4px;
+  }
+
+  /* phones: the card is a bottom sheet under its panel */
+  @media (max-width: 760px) {
+    .fl-line {
+      top: calc(var(--header-h) + 4vh);
+      max-width: 20ch;
+    }
+    .fl-list {
+      position: absolute;
+      left: var(--gutter);
+      right: var(--gutter);
+      top: auto;
+      bottom: 64px;
+    }
+    .fl-card,
+    .fl-card[data-side='right'] {
+      left: 0;
+      right: 0;
+      top: auto;
+      bottom: 0;
+      translate: none;
+      width: auto;
+      gap: 8px;
+      padding: 20px var(--gutter) calc(18px + env(safe-area-inset-bottom));
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      border-top: 1px solid var(--line);
+      border-radius: 14px 14px 0 0;
+    }
+    .fl-card__tag {
+      font-size: 17px;
+    }
+    .fl-world {
+      bottom: 8vh;
+    }
+    .fl-contact {
+      left: 0;
+      right: 0;
+      top: auto;
+      bottom: 0;
+      translate: none;
+      padding: 28px var(--gutter) calc(24px + env(safe-area-inset-bottom));
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+    }
+  }
+
+  /* static page */
+  :global(html.no-flight) .fl-intro {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 32px;
+  }
+  :global(html.no-flight) .fl-line,
+  :global(html.no-flight) .fl-list,
+  :global(html.no-flight) .fl-hint {
+    position: static;
+  }
+  :global(html.no-flight) .fl-hint,
+  :global(html.no-flight) .fl-cross {
+    display: none;
+  }
+  :global(html.no-flight) .fl-card {
+    translate: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--col-gap);
+  }
+  :global(html.no-flight) .fl-card > :not(.fl-media) {
+    grid-column: 2;
+  }
+  :global(html.no-flight) .fl-media {
+    justify-self: stretch;
+    grid-column: 1;
+    grid-row: 1 / span 6;
+  }
+  :global(html.no-flight) .fl-over {
+    translate: none;
+    width: auto;
+    text-align: left;
+  }
+  :global(html.no-flight) .fl-contact {
+    translate: none;
+  }
+  @media (max-width: 760px) {
+    :global(html.no-flight) .fl-card {
+      grid-template-columns: minmax(0, 1fr);
+      border-radius: 0;
+      border-top: 0;
+    }
+    :global(html.no-flight) .fl-card > :not(.fl-media),
+    :global(html.no-flight) .fl-media {
+      grid-column: 1;
+      grid-row: auto;
+    }
+  }
+</style>

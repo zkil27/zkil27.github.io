@@ -1,0 +1,468 @@
+---
+/* A case study: a DOM page with normal Lenis scroll, in its project's world colours.
+   Hero: the full-bleed screenshot (the target of the panel → hero morph), then the title rising
+   by line, the tagline and a meta row. Body: MDX in a 62ch column. Images tilt into place and
+   open in the lightbox. Process: a pinned horizontal strip. Code projects: "From the repo".
+   Numbers count up. At the end the next project's screenshot rises from the bottom edge. */
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Shot from '../../components/Shot.astro';
+import Footer from '../../components/Footer.astro';
+import Icon from '../../components/Icon.astro';
+import { getProjects, type ProjectView } from '../../data/projects';
+import { media } from '../../lib/media';
+import { plain } from '../../lib/text';
+export async function getStaticPaths() {
+  const work = await getProjects();
+  return work.map((p, i) => ({ params: { slug: p.slug }, props: { p, next: work[(i + 1) % work.length] as ProjectView } }));
+}
+const { p, next } = Astro.props;
+const d = p.entry.data;
+const { Content } = await render(p.entry);
+const stages = [
+  ['Brief', d.anatomy.brief],
+  ['System', d.anatomy.system],
+  ['Interface', d.anatomy.interface],
+  ['Code', d.anatomy.code],
+  ['Ship', d.anatomy.ship],
+] as const;
+const meta = [
+  ['Role', d.role],
+  ['Year', String(d.year)],
+  ['For', d.org ?? 'Personal project'],
+  ['Stack', d.stack.join(', ')],
+] as const;
+const sub = `${d.year} · ${d.role}`;
+const statSize = (v: string) => (v.length <= 7 ? 'xl' : v.length <= 16 ? 'l' : 'm');
+const worldLabel = p.world === 'code' ? 'Code' : 'Design';
+---
+<Base title={`${d.title}: John Ezekiel Escueta`} description={d.summary} world={p.world} footer={false}>
+  <article class="case" data-case>
+    <header class="hero">
+      <Shot img={p.coverImg} alt={p.alt} title={d.title} sub={sub} class="hero__shot" vt={`hero-${p.slug}`} data-hero={p.slug} eager sizes="100vw" ratio="auto" />
+      <div class="hero__text wrap">
+        <a class="hero__back go label" href="/" data-back><Icon name="arrow-left" size={12} /> Back to the flight</a>
+        <p class="label">{worldLabel}{p.both ? ` · also ${p.world === 'code' ? 'Design' : 'Code'}` : ''}</p>
+        <h1 class="hero__t h-xl" data-rise>{d.title}</h1>
+        <p class="hero__tag t-m" set:html={p.taglineHtml} />
+        <dl class="hero__meta">
+          {
+            meta.map(([k, v]) => (
+              <div>
+                <dt class="label">{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </header>
+
+    <section class="body wrap" aria-label="Overview" data-sig-calm>
+      <p class="body__lede t-m">{d.summary}</p>
+      <div class="prose">
+        <Content />
+        {d.note && <p class="label">{d.note}</p>}
+      </div>
+    </section>
+
+    <blockquote class="pq wrap">
+      <p data-rise>{plain(d.tagline)}</p>
+    </blockquote>
+
+    {
+      d.gallery.length > 0 && (
+        <section class="gal wrap" aria-labelledby="gal-h">
+          <h2 id="gal-h" class="sec-h h-l" data-rise>
+            The <em class="it">work</em>
+          </h2>
+          <div class="gal__grid">
+            {d.gallery.map((g) => (
+              <figure class:list={['gal__item', `gal__item--${g.size}`]} data-lightbox data-caption={g.caption}>
+                <div class="tilt" data-tilt>
+                  <div class="tilt__in">
+                    <div class="tilt__lean">
+                      <Shot img={media(g.src)} alt={g.alt} title={d.title} sub="screenshot coming soon" ratio={g.size === 's' ? '4 / 5' : '16 / 10'} sizes="(max-width: 760px) 100vw, 60vw" />
+                    </div>
+                  </div>
+                </div>
+                {g.caption && <figcaption class="label">{g.caption}</figcaption>}
+                <button class="gal__open" type="button" data-lightbox-open data-cursor="open" aria-label={`Enlarge: ${g.alt}`} />
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="proc" data-proc aria-labelledby="proc-h">
+      <div class="proc__in">
+        <h2 id="proc-h" class="sec-h h-l wrap" data-rise>How it <em class="it">came</em> together</h2>
+        <ol class="proc__track" data-proc-track>
+          {
+            stages.map(([stage, text], n) => (
+              <li class="proc__card">
+                <span class="proc__n num" aria-hidden="true">
+                  {String(n + 1).padStart(2, '0')}
+                </span>
+                <h3 class="proc__stage">{stage}</h3>
+                <p class="proc__text">{text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    {
+      p.snippets.length > 0 && (
+        <section class="repo wrap" aria-labelledby="repo-h" data-scope="code">
+          <h2 id="repo-h" class="sec-h h-l" data-rise>
+            From the <em class="it">repo</em>
+          </h2>
+          <div class="repo__grid">
+            {p.snippets.slice(0, 3).map((s) => (
+              <figure class="repo__s">
+                <figcaption class="label">
+                  {s.title} · {s.file}, lines <span class="num">{s.start}–{s.end}</span>
+                </figcaption>
+                <Fragment set:html={s.html} />
+              </figure>
+            ))}
+          </div>
+          {p.repo ? (
+            <a class="go" href={p.repo} rel="noopener" target="_blank">
+              Source on GitHub <Icon name="arrow-up-right" size={14} />
+            </a>
+          ) : (
+            <p class="label">The repository is private; these excerpts are copied from it unchanged.</p>
+          )}
+        </section>
+      )
+    }
+
+    <section class="nums wrap" aria-labelledby="nums-h">
+      <h2 id="nums-h" class="sec-h h-l" data-rise>By the <em class="it">numbers</em></h2>
+      <dl class="nums__grid">
+        {
+          d.stats.map((s) => (
+            <div class="nums__item">
+              <dt class="label">{s.metric}</dt>
+              <dd class:list={['nums__v', 'num', `nums__v--${statSize(s.value)}`]} data-count>
+                {s.value}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <Footer />
+
+    <section class="pull" data-pull aria-label="Next project" data-scope={next.world}>
+      <div class="pull__stick">
+        <a class="pull__link" href={next.href} data-pull-link data-roll-host>
+          <span class="label">Next project</span>
+          <span class="pull__t h-l"><span data-roll>{next.title}</span> <Icon name="arrow-right" size={28} /></span>
+        </a>
+        <div class="pull__img" data-pull-img={next.slug}>
+          <Shot img={next.coverImg} alt="" title={next.title} sub={`${next.year} · ${next.role}`} ratio="auto" sizes="100vw" />
+        </div>
+      </div>
+    </section>
+  </article>
+</Base>
+<style>
+  .sec-h {
+    margin-bottom: clamp(32px, 6vh, 72px);
+  }
+  /* ── hero ── */
+  .hero :global(.hero__shot) {
+    width: 100%;
+    height: 100svh;
+  }
+  .hero__text {
+    display: grid;
+    justify-items: start;
+    gap: 18px;
+    padding-top: clamp(40px, 8vh, 96px);
+  }
+  .hero__back {
+    margin-bottom: 8px;
+  }
+  .hero__tag {
+    max-width: 30ch;
+  }
+  .hero__meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, auto));
+    gap: 12px clamp(24px, 4vw, 72px);
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    width: 100%;
+  }
+  .hero__meta dd {
+    max-width: 36ch;
+    font-weight: 500;
+  }
+  /* ── body ── */
+  .body {
+    display: grid;
+    justify-items: center;
+    gap: 40px;
+    padding-block: var(--section);
+  }
+  .body__lede,
+  .prose {
+    width: min(62ch, 100%);
+  }
+  .body__lede {
+    font-weight: 480;
+  }
+  .prose {
+    display: grid;
+    gap: 1.1em;
+  }
+  .prose :global(h2) {
+    margin-top: 1.4em;
+    font-size: var(--t-l);
+  }
+  .prose :global(strong) {
+    font-weight: 620;
+  }
+  .prose :global(blockquote),
+  .pq p {
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: var(--t-l);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .pq {
+    padding-bottom: var(--section);
+  }
+  .pq p {
+    max-width: 22ch;
+    margin-inline: auto;
+    text-align: center;
+  }
+  /* ── gallery ── */
+  .gal {
+    padding-bottom: var(--section);
+  }
+  .gal__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(48px, 9vh, 120px) var(--col-gap);
+  }
+  .gal__item {
+    position: relative;
+    display: grid;
+    gap: 12px;
+    grid-column: 2 / span 8;
+  }
+  .gal__item:nth-child(even) {
+    grid-column: 5 / span 8;
+  }
+  .gal__item--l {
+    grid-column: 1 / -1 !important;
+  }
+  .gal__item--s {
+    grid-column: 4 / span 5 !important;
+  }
+  .tilt {
+    perspective: 1200px;
+  }
+  .tilt__in,
+  .tilt__lean {
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .gal__open {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    cursor: zoom-in;
+  }
+  /* ── process ── */
+  .proc {
+    padding-bottom: var(--section);
+  }
+  .proc__in {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: clip;
+  }
+  .proc__track {
+    display: flex;
+    gap: clamp(16px, 2vw, 32px);
+    padding-inline: var(--gutter);
+    width: max-content;
+    will-change: transform;
+  }
+  .proc__card {
+    flex: 0 0 clamp(280px, 30vw, 440px);
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    padding: clamp(20px, 2vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    min-height: clamp(320px, 46vh, 480px);
+  }
+  .proc__n {
+    font-size: var(--t-xl);
+    font-weight: 600;
+    letter-spacing: -0.06em;
+    line-height: 0.85;
+  }
+  .proc__stage {
+    margin-top: auto;
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: var(--t-l);
+    letter-spacing: -0.01em;
+  }
+  .proc__text {
+    max-width: 34ch;
+    color: var(--fg-2);
+  }
+  /* ── from the repo ── */
+  .repo {
+    display: grid;
+    gap: 28px;
+    justify-items: start;
+    padding-block: var(--section);
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .repo__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+    gap: var(--col-gap);
+    width: 100%;
+  }
+  .repo__s {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+  .repo__s :global(pre) {
+    padding: 20px 22px;
+    overflow-x: auto;
+    border-radius: 4px;
+    font-family: var(--f-code);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  /* ── numbers ── */
+  .nums {
+    padding-block: var(--section);
+  }
+  .nums__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 48px var(--gutter);
+  }
+  .nums__item {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .nums__v {
+    font-weight: 600;
+    line-height: 0.95;
+  }
+  .nums__v--xl {
+    font-size: var(--t-xl);
+    letter-spacing: -0.06em;
+  }
+  .nums__v--l {
+    font-size: var(--t-l);
+    letter-spacing: -0.045em;
+  }
+  .nums__v--m {
+    font-size: var(--t-m);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  /* ── pull to continue ── */
+  .pull {
+    position: relative;
+    height: 150vh;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .pull__stick {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: clip;
+  }
+  .pull__link {
+    position: absolute;
+    left: var(--gutter);
+    top: calc(var(--header-h) + 6vh);
+    z-index: 2;
+    display: grid;
+    gap: 6px;
+    opacity: calc(1 - max(0, var(--p, 0) - 0.55) * 3);
+  }
+  .pull__t {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .pull__img {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(calc((1 - var(--p, 0)) * 100%) 0 0 0);
+  }
+  .pull__img :global(.shot) {
+    width: 100%;
+    height: 100%;
+  }
+  :global(html:not(.has-motion)) .pull {
+    height: auto;
+  }
+  :global(html:not(.has-motion)) .pull__stick {
+    position: relative;
+    height: 70vh;
+  }
+  :global(html:not(.has-motion)) .pull__img {
+    clip-path: inset(45% 0 0 0);
+  }
+  @media (max-width: 760px) {
+    .hero__meta {
+      grid-template-columns: 1fr 1fr;
+    }
+    .gal__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .gal__item,
+    .gal__item:nth-child(even),
+    .gal__item--l,
+    .gal__item--s {
+      grid-column: 1 / -1 !important;
+    }
+    .proc__in {
+      min-height: 0;
+    }
+    .proc__track {
+      flex-direction: column;
+      width: auto;
+    }
+    .proc__card {
+      flex-basis: auto;
+      min-height: 0;
+    }
+  }
+</style>

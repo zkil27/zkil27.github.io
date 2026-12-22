@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+
+# local working files: mockups, captures, backups, agent and review notes
+.impeccable/
+.claude/
+semantic-review/
+
+# personal documents (the site serves only public/resume.pdf)
+resumes/
+
+# generated brand kit (npm run brand), large; regenerate locally
+brand/
